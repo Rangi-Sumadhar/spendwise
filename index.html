@@ -1,0 +1,2075 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpendWise — Personal Finance & Commute Tracker</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+                    },
+                    colors: {
+                        /* Light Mode Luxury Palette */
+                        chalk: '#F6F7F4',
+                        stoneborder: '#E3E6DF',
+                        pine: '#1A4D3E',
+                        pinehover: '#133A2E',
+                        brass: '#A8894C',
+                        charcoal: '#161A17',
+                        olivemuted: '#5B635D',
+                        bronze: '#8C6D32',
+
+                        /* Dark Mode Luxury Palette */
+                        obsidian: '#0D100E',
+                        graphite: '#151916',
+                        graphiteelev: '#1C221E',
+                        darkborder: '#252C27',
+                        sage: '#4EA87F',
+                        sagehover: '#62BE94',
+                        gold: '#D4B475',
+                        ochre: '#C9A45C',
+                        offwhite: '#F1F4F1',
+                        stonemuted: '#919A93',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html { font-size: 16px; scroll-behavior: smooth; }
+        body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+        .num-tabular { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+
+        /* Refined Stone / Dark Pine Borders */
+        .hairline { border: 1px solid #E3E6DF; }
+        .dark .hairline { border: 1px solid #252C27; }
+
+        /* Card Hover Lift with Subtle Emerald / Gold Glow */
+        .card-lift {
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease;
+        }
+        .card-lift:hover {
+            transform: translateY(-2px);
+            border-color: rgba(26, 77, 62, 0.28);
+            box-shadow: 0 12px 28px -10px rgba(26, 77, 62, 0.12);
+        }
+        .dark .card-lift:hover {
+            border-color: rgba(212, 180, 117, 0.32);
+            box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.65);
+        }
+
+        /* Tactile Button Press */
+        .btn-tactile {
+            transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+        }
+        .btn-tactile:active { transform: scale(0.97); }
+
+        /* Page Transition */
+        @keyframes pageFadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .page-enter { animation: pageFadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+        /* Modal Entrance */
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.96) translateY(8px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-panel { animation: modalPop 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+        /* Toast Slide */
+        @keyframes toastSlide {
+            from { opacity: 0; transform: translateY(16px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .toast-enter { animation: toastSlide 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+        /* Sliding Period Pill */
+        .period-track { position: relative; }
+        .period-slider {
+            position: absolute;
+            top: 4px;
+            bottom: 4px;
+            left: 4px;
+            border-radius: 10px;
+            transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), width 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 0;
+        }
+
+        /* Jenny Subtle Floating Avatar */
+        @keyframes jennyFloat {
+            0%, 100% { transform: translateY(0px); box-shadow: 0 0 0 0 rgba(26, 77, 62, 0.22); }
+            50% { transform: translateY(-3px); box-shadow: 0 10px 22px -6px rgba(168, 137, 76, 0.32); }
+        }
+        .jenny-avatar { animation: jennyFloat 3.4s ease-in-out infinite; }
+
+        /* Typing Dots */
+        @keyframes dotBounce {
+            0%, 80%, 100% { transform: scale(0.7); opacity: 0.4; }
+            40% { transform: scale(1.1); opacity: 1; }
+        }
+        .typing-dot:nth-child(1) { animation: dotBounce 1.2s infinite 0s; }
+        .typing-dot:nth-child(2) { animation: dotBounce 1.2s infinite 0.18s; }
+        .typing-dot:nth-child(3) { animation: dotBounce 1.2s infinite 0.36s; }
+    </style>
+</head>
+<body class="bg-chalk dark:bg-obsidian text-charcoal dark:text-offwhite antialiased min-h-screen transition-colors duration-200 pb-20 lg:pb-0">
+
+    <!-- ==================== MOBILE TOP HEADER ==================== -->
+    <header class="lg:hidden sticky top-0 z-40 bg-white/95 dark:bg-graphite/95 backdrop-blur-md border-b border-stoneborder dark:border-darkborder px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-pine dark:bg-sage text-white dark:text-obsidian flex items-center justify-center shadow-sm">
+                <i data-lucide="wallet" class="w-5 h-5"></i>
+            </div>
+            <div>
+                <h1 class="text-lg font-extrabold tracking-tight leading-none">SpendWise</h1>
+                <div class="flex items-center gap-1.5 mt-0.5">
+                    <span id="mob-cloud-dot" class="w-2 h-2 rounded-full bg-brass dark:bg-gold animate-pulse"></span>
+                    <span id="mob-cloud-text" class="text-[11px] font-semibold text-olivemuted dark:text-stonemuted">Syncing...</span>
+                </div>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <button id="btn-mob-theme" type="button" class="btn-tactile p-2.5 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-charcoal dark:text-offwhite" aria-label="Toggle theme">
+                <i id="mob-theme-icon" data-lucide="moon" class="w-4 h-4"></i>
+            </button>
+            <button id="btn-mob-add" type="button" class="btn-tactile inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-pine hover:bg-pinehover dark:bg-sage dark:hover:bg-sagehover text-white dark:text-obsidian text-sm font-bold shadow-sm">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Add</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== DESKTOP SHELL ==================== -->
+    <div class="flex min-h-screen">
+
+        <!-- COLLAPSIBLE LEFT SIDEBAR (DESKTOP) -->
+        <aside id="desktop-sidebar" class="hidden lg:flex sticky top-0 h-screen w-64 shrink-0 bg-white dark:bg-graphite border-r border-stoneborder dark:border-darkborder flex-col justify-between p-4 transition-all duration-200">
+            <div class="space-y-6">
+                <!-- Brand + Collapse -->
+                <div class="flex items-center justify-between px-1">
+                    <div class="flex items-center gap-3 overflow-hidden">
+                        <div class="w-10 h-10 rounded-xl bg-pine dark:bg-sage text-white dark:text-obsidian flex items-center justify-center shrink-0 shadow-sm">
+                            <i data-lucide="wallet" class="w-5 h-5"></i>
+                        </div>
+                        <div class="sidebar-label truncate">
+                            <h1 class="text-xl font-extrabold tracking-tight leading-none">SpendWise</h1>
+                            <p class="text-xs font-medium text-olivemuted dark:text-stonemuted mt-1">Personal Finance</p>
+                        </div>
+                    </div>
+                    <button id="btn-collapse-sidebar" type="button" class="btn-tactile p-2 rounded-lg text-olivemuted dark:text-stonemuted hover:bg-chalk dark:hover:bg-graphiteelev" title="Toggle Sidebar">
+                        <i data-lucide="panel-left-close" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Primary Action -->
+                <button id="btn-sidebar-add" type="button"
+                    class="btn-tactile w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-pine hover:bg-pinehover dark:bg-sage dark:hover:bg-sagehover text-white dark:text-obsidian text-sm font-bold shadow-sm">
+                    <i data-lucide="plus-circle" class="w-4 h-4 shrink-0"></i>
+                    <span class="sidebar-label">Add Expense</span>
+                </button>
+
+                <!-- 4 Primary Navigation Items -->
+                <nav class="space-y-1" aria-label="Main Navigation">
+                    <button type="button" data-nav="dashboard" class="nav-btn btn-tactile w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold">
+                        <i data-lucide="layout-dashboard" class="w-5 h-5 shrink-0"></i>
+                        <span class="sidebar-label">Dashboard</span>
+                    </button>
+                    <button type="button" data-nav="commute" class="nav-btn btn-tactile w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold">
+                        <i data-lucide="car" class="w-5 h-5 shrink-0"></i>
+                        <span class="sidebar-label">Commute</span>
+                    </button>
+                    <button type="button" data-nav="jenny" class="nav-btn btn-tactile w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold">
+                        <i data-lucide="sparkles" class="w-5 h-5 shrink-0"></i>
+                        <span class="sidebar-label">Ask Jenny</span>
+                    </button>
+                    <button type="button" data-nav="settings" class="nav-btn btn-tactile w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold">
+                        <i data-lucide="settings" class="w-5 h-5 shrink-0"></i>
+                        <span class="sidebar-label">Settings</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Bottom Status & Theme -->
+            <div class="space-y-2.5 pt-4 border-t border-stoneborder dark:border-darkborder">
+                <div class="px-3 py-2.5 rounded-xl bg-chalk dark:bg-graphiteelev hairline">
+                    <div class="flex items-center gap-2 text-xs font-semibold">
+                        <span id="cloud-dot" class="w-2.5 h-2.5 rounded-full bg-brass dark:bg-gold animate-pulse shrink-0"></span>
+                        <span id="cloud-label" class="sidebar-label truncate">Connecting: expense-tracker-59b83</span>
+                    </div>
+                    <p id="cloud-error" class="hidden text-[11px] text-bronze dark:text-ochre font-semibold mt-1 leading-snug"></p>
+                </div>
+
+                <button id="btn-theme-toggle" type="button"
+                    class="btn-tactile w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-chalk dark:bg-graphiteelev hairline hover:border-pine/40 dark:hover:border-gold/40 text-sm font-semibold">
+                    <i id="theme-icon" data-lucide="moon" class="w-4 h-4 text-pine dark:text-gold shrink-0"></i>
+                    <span id="theme-text" class="sidebar-label">Dark Mode</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- ==================== MAIN CONTENT AREA ==================== -->
+        <main class="flex-1 min-w-0 px-4 sm:px-8 lg:px-10 py-6 sm:py-8 max-w-7xl mx-auto w-full">
+
+            <!-- ======================================================= -->
+            <!-- 1. DASHBOARD                                            -->
+            <!-- ======================================================= -->
+            <section id="page-dashboard" class="page-section space-y-6">
+                <!-- Header Row -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Dashboard</h2>
+                        <p class="text-sm sm:text-base text-olivemuted dark:text-stonemuted mt-0.5">Clear, real-time overview of your spending and transactions.</p>
+                    </div>
+                    <button id="btn-dash-add" type="button"
+                        class="btn-tactile hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-pine hover:bg-pinehover dark:bg-sage dark:hover:bg-sagehover text-white dark:text-obsidian text-sm font-bold shadow-sm">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>Add Expense</span>
+                    </button>
+                </div>
+
+                <!-- Time-Period Filter Bar with Animated Sliding Pill -->
+                <div class="bg-white dark:bg-graphite rounded-2xl hairline p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div id="period-track" class="period-track inline-flex items-center p-1 rounded-xl bg-chalk dark:bg-obsidian hairline self-start">
+                        <div id="period-slider" class="period-slider bg-white dark:bg-graphiteelev shadow-xs"></div>
+                        <button type="button" data-view="daily" class="period-btn relative z-10 px-4 py-2 rounded-lg text-sm font-bold transition-colors">Daily</button>
+                        <button type="button" data-view="monthly" class="period-btn relative z-10 px-4 py-2 rounded-lg text-sm font-bold transition-colors">Monthly</button>
+                        <button type="button" data-view="yearly" class="period-btn relative z-10 px-4 py-2 rounded-lg text-sm font-bold transition-colors">Yearly</button>
+                        <button type="button" data-view="all" class="period-btn relative z-10 px-4 py-2 rounded-lg text-sm font-bold transition-colors">All Time</button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="btn-period-prev" type="button" class="btn-tactile inline-flex items-center gap-1 px-3 py-2 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-sm font-bold hover:border-pine/40 dark:hover:border-gold/40">
+                            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                            <span class="hidden sm:inline">Prev</span>
+                        </button>
+                        <input id="picker-daily" type="date" class="hidden px-3 py-2 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-sm font-bold">
+                        <input id="picker-monthly" type="month" class="px-3 py-2 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-sm font-bold">
+                        <select id="picker-yearly" class="hidden px-3.5 py-2 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-sm font-bold"></select>
+                        <span id="picker-all-label" class="hidden px-4 py-2 rounded-xl bg-chalk dark:bg-graphiteelev text-sm font-bold">All History</span>
+                        <button id="btn-period-next" type="button" class="btn-tactile inline-flex items-center gap-1 px-3 py-2 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-sm font-bold hover:border-pine/40 dark:hover:border-gold/40">
+                            <span class="hidden sm:inline">Next</span>
+                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 4 KPI Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="card-lift bg-white dark:bg-graphite rounded-2xl hairline p-5">
+                        <div class="flex items-center justify-between">
+                            <p class="text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted">Total Spent</p>
+                            <span class="w-8 h-8 rounded-lg bg-pine/10 dark:bg-sage/15 text-pine dark:text-sage flex items-center justify-center"><i data-lucide="indian-rupee" class="w-4 h-4"></i></span>
+                        </div>
+                        <p id="kpi-total" class="num-tabular text-2xl sm:text-3xl font-bold mt-2.5">₹0</p>
+                        <p id="kpi-period" class="text-xs font-medium text-olivemuted dark:text-stonemuted mt-1">This month</p>
+                    </div>
+                    <div class="card-lift bg-white dark:bg-graphite rounded-2xl hairline p-5">
+                        <div class="flex items-center justify-between">
+                            <p class="text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted">Transactions</p>
+                            <span class="w-8 h-8 rounded-lg bg-brass/15 dark:bg-gold/15 text-brass dark:text-gold flex items-center justify-center"><i data-lucide="receipt" class="w-4 h-4"></i></span>
+                        </div>
+                        <p id="kpi-count" class="num-tabular text-2xl sm:text-3xl font-bold mt-2.5">0</p>
+                        <p class="text-xs font-medium text-olivemuted dark:text-stonemuted mt-1">Recorded expenses</p>
+                    </div>
+                    <div class="card-lift bg-white dark:bg-graphite rounded-2xl hairline p-5">
+                        <div class="flex items-center justify-between">
+                            <p class="text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted">Top Category</p>
+                            <span class="w-8 h-8 rounded-lg bg-pine/10 dark:bg-sage/15 text-pine dark:text-sage flex items-center justify-center"><i data-lucide="tag" class="w-4 h-4"></i></span>
+                        </div>
+                        <p id="kpi-top-cat" class="text-xl sm:text-2xl font-extrabold mt-2.5 truncate">—</p>
+                        <p id="kpi-top-cat-amt" class="num-tabular text-xs font-semibold text-olivemuted dark:text-stonemuted mt-1">No data yet</p>
+                    </div>
+                    <div class="card-lift bg-white dark:bg-graphite rounded-2xl hairline p-5">
+                        <div class="flex items-center justify-between">
+                            <p class="text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted">Daily Average</p>
+                            <span class="w-8 h-8 rounded-lg bg-brass/15 dark:bg-gold/15 text-brass dark:text-gold flex items-center justify-center"><i data-lucide="trending-up" class="w-4 h-4"></i></span>
+                        </div>
+                        <p id="kpi-avg" class="num-tabular text-2xl sm:text-3xl font-bold mt-2.5">₹0</p>
+                        <p class="text-xs font-medium text-olivemuted dark:text-stonemuted mt-1">Per active day</p>
+                    </div>
+                </div>
+
+                <!-- 3 Interactive Charts -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    <div class="card-lift bg-white dark:bg-graphite rounded-2xl hairline p-5 flex flex-col">
+                        <h3 class="text-base font-bold">By Category</h3>
+                        <p class="text-xs text-olivemuted dark:text-stonemuted mb-3">Distribution of spending</p>
+                        <div class="relative flex-1 min-h-[220px]">
+                            <canvas id="chart-category"></canvas>
+                        </div>
+                    </div>
+                    <div class="card-lift bg-white dark:bg-graphite rounded-2xl hairline p-5 flex flex-col">
+                        <div class="flex items-center justify-between mb-1">
+                            <h3 class="text-base font-bold">Breakdown</h3>
+                            <div class="inline-flex rounded-lg bg-chalk dark:bg-obsidian p-0.5 hairline text-xs font-bold">
+                                <button id="btn-bar-mode" type="button" class="px-2.5 py-1 rounded-md bg-white dark:bg-graphiteelev text-pine dark:text-sage">Mode</button>
+                                <button id="btn-bar-comp" type="button" class="px-2.5 py-1 rounded-md text-olivemuted dark:text-stonemuted">With</button>
+                            </div>
+                        </div>
+                        <p id="chart-bar-sub" class="text-xs text-olivemuted dark:text-stonemuted mb-3">By payment mode</p>
+                        <div class="relative flex-1 min-h-[220px]">
+                            <canvas id="chart-bar"></canvas>
+                        </div>
+                    </div>
+                    <div class="card-lift bg-white dark:bg-graphite rounded-2xl hairline p-5 flex flex-col">
+                        <h3 class="text-base font-bold">Spending Trend</h3>
+                        <p id="chart-trend-sub" class="text-xs text-olivemuted dark:text-stonemuted mb-3">Over time</p>
+                        <div class="relative flex-1 min-h-[220px]">
+                            <canvas id="chart-trend"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TRANSACTIONS SECTION WITH SUBTLE SUB-TABS: Expenses | Lent & Due -->
+                <div class="bg-white dark:bg-graphite rounded-2xl hairline overflow-hidden">
+                    <div class="px-5 pt-4 pb-3 border-b border-stoneborder dark:border-darkborder flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <!-- Subtle Sub-Tabs -->
+                        <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-chalk dark:bg-obsidian hairline self-start">
+                            <button id="subtab-expenses" type="button" class="btn-tactile px-4 py-1.5 rounded-lg text-sm font-bold bg-white dark:bg-graphiteelev text-pine dark:text-sage shadow-xs">Expenses</button>
+                            <button id="subtab-lent" type="button" class="btn-tactile px-4 py-1.5 rounded-lg text-sm font-bold text-olivemuted dark:text-stonemuted hover:text-charcoal dark:hover:text-offwhite inline-flex items-center gap-1.5">
+                                <span>Lent & Due</span>
+                                <span id="lent-due-pill" class="hidden num-tabular text-[11px] px-1.5 py-0.5 rounded-md bg-brass/15 dark:bg-gold/15 text-brass dark:text-gold">₹0</span>
+                            </button>
+                        </div>
+
+                        <div id="subtab-expenses-actions" class="text-xs font-semibold text-olivemuted dark:text-stonemuted">
+                            <span id="tx-count-label">0 entries</span>
+                        </div>
+                        <div id="subtab-lent-actions" class="hidden flex items-center gap-2">
+                            <select id="lent-filter" class="px-3 py-1.5 rounded-lg hairline bg-chalk dark:bg-graphiteelev text-xs font-bold">
+                                <option value="all">All</option>
+                                <option value="pending">Pending</option>
+                                <option value="settled">Repaid</option>
+                            </select>
+                            <button id="btn-add-lent" type="button" class="btn-tactile inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-pine hover:bg-pinehover dark:bg-sage dark:hover:bg-sagehover text-white dark:text-obsidian text-xs font-bold">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                <span>Record Lent</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- SUB-TAB 1: EXPENSES LIST -->
+                    <div id="panel-subtab-expenses">
+                        <div class="p-4 border-b border-stoneborder dark:border-darkborder grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 bg-chalk/60 dark:bg-obsidian/40">
+                            <div class="relative">
+                                <i data-lucide="search" class="w-4 h-4 text-olivemuted dark:text-stonemuted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                                <input id="filter-search" type="search" placeholder="Search notes, amount..."
+                                    class="w-full pl-10 pr-3 py-2 rounded-xl hairline bg-white dark:bg-graphiteelev text-sm focus:outline-none focus:ring-2 focus:ring-pine/40 dark:focus:ring-sage/40">
+                            </div>
+                            <select id="filter-cat" class="px-3 py-2 rounded-xl hairline bg-white dark:bg-graphiteelev text-sm font-semibold">
+                                <option value="All">All Categories</option>
+                            </select>
+                            <select id="filter-mode" class="px-3 py-2 rounded-xl hairline bg-white dark:bg-graphiteelev text-sm font-semibold">
+                                <option value="All">All Payment Modes</option>
+                            </select>
+                            <select id="filter-comp" class="px-3 py-2 rounded-xl hairline bg-white dark:bg-graphiteelev text-sm font-semibold">
+                                <option value="All">Spent With: Everyone</option>
+                            </select>
+                        </div>
+
+                        <div id="expenses-list" class="divide-y divide-stoneborder dark:divide-darkborder"></div>
+
+                        <div id="exp-pagination" class="hidden px-5 py-3.5 bg-chalk/50 dark:bg-obsidian/40 border-t border-stoneborder dark:border-darkborder flex items-center justify-between">
+                            <span id="exp-page-info" class="text-xs font-semibold text-olivemuted dark:text-stonemuted">Showing 1–25</span>
+                            <div class="flex items-center gap-2">
+                                <button id="btn-prev-page" type="button" class="btn-tactile px-3 py-1.5 rounded-lg hairline bg-white dark:bg-graphiteelev text-xs font-bold disabled:opacity-40">Prev</button>
+                                <span id="exp-page-num" class="text-xs font-bold">1</span>
+                                <button id="btn-next-page" type="button" class="btn-tactile px-3 py-1.5 rounded-lg hairline bg-white dark:bg-graphiteelev text-xs font-bold disabled:opacity-40">Next</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SUB-TAB 2: LENT & DUE (SUBTLE INTEGRATED VIEW) -->
+                    <div id="panel-subtab-lent" class="hidden">
+                        <div class="p-4 border-b border-stoneborder dark:border-darkborder grid grid-cols-3 gap-3 bg-chalk/60 dark:bg-obsidian/40">
+                            <div>
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted">Total Lent</p>
+                                <p id="lent-sum-total" class="num-tabular text-lg font-bold mt-0.5">₹0</p>
+                            </div>
+                            <div>
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-pine dark:text-sage">Repaid</p>
+                                <p id="lent-sum-repaid" class="num-tabular text-lg font-bold text-pine dark:text-sage mt-0.5">₹0</p>
+                            </div>
+                            <div>
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-brass dark:text-gold">Yet to Receive</p>
+                                <p id="lent-sum-due" class="num-tabular text-lg font-bold text-brass dark:text-gold mt-0.5">₹0</p>
+                            </div>
+                        </div>
+                        <div id="lent-list" class="divide-y divide-stoneborder dark:divide-darkborder"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ======================================================= -->
+            <!-- 2. COMMUTE & CARPOOL                                    -->
+            <!-- ======================================================= -->
+            <section id="page-commute" class="page-section hidden space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Commute & Carpool</h2>
+                        <p class="text-sm sm:text-base text-olivemuted dark:text-stonemuted mt-0.5">Track your car vs colleagues' cars, auto fares to their home, and carpool fairness.</p>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <select id="commute-period" class="px-3.5 py-2.5 rounded-xl hairline bg-white dark:bg-graphite text-sm font-bold">
+                            <option value="monthly">This Month</option>
+                            <option value="yearly">This Year</option>
+                            <option value="all">All Time</option>
+                        </select>
+                        <button id="btn-add-commute" type="button" class="btn-tactile inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-pine hover:bg-pinehover dark:bg-sage dark:hover:bg-sagehover text-white dark:text-obsidian text-sm font-bold shadow-sm">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Log Trip</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Commute KPIs -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="card-lift bg-white dark:bg-graphite rounded-2xl hairline p-5">
+                        <p class="text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted">Total Trips</p>
+                        <p id="com-total" class="num-tabular text-2xl sm:text-3xl font-bold mt-2">0</p>
+                    </div>
+                    <div class="card-lift bg-white dark:bg-graphite rounded-2xl hairline p-5">
+                        <p class="text-xs font-bold uppercase tracking-wider text-pine dark:text-sage">My Car</p>
+                        <p id="com-mine" class="num-tabular text-2xl sm:text-3xl font-bold text-pine dark:text-sage mt-2">0</p>
+                    </div>
+                    <div class="card-lift bg-white dark:bg-graphite rounded-2xl hairline p-5">
+                        <p class="text-xs font-bold uppercase tracking-wider text-brass dark:text-gold">Colleagues' Cars</p>
+                        <p id="com-col" class="num-tabular text-2xl sm:text-3xl font-bold text-brass dark:text-gold mt-2">0</p>
+                    </div>
+                    <div class="card-lift bg-white dark:bg-graphite rounded-2xl hairline p-5">
+                        <p class="text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted">Total Auto Fare</p>
+                        <p id="com-auto" class="num-tabular text-2xl sm:text-3xl font-bold mt-2">₹0</p>
+                    </div>
+                </div>
+
+                <!-- Fairness Scorecard -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="card-lift bg-white dark:bg-graphite rounded-2xl hairline p-5">
+                        <h3 class="text-base font-bold">Carpool Fairness Chart</h3>
+                        <p class="text-xs text-olivemuted dark:text-stonemuted mb-3">Trip count comparison</p>
+                        <div class="relative min-h-[220px]">
+                            <canvas id="chart-commute"></canvas>
+                        </div>
+                    </div>
+                    <div class="card-lift bg-white dark:bg-graphite rounded-2xl hairline p-5">
+                        <h3 class="text-base font-bold">Driver Scorecard</h3>
+                        <p class="text-xs text-olivemuted dark:text-stonemuted mb-3">Exact rides & auto fare spent</p>
+                        <div id="commute-scorecard" class="space-y-2.5"></div>
+                    </div>
+                </div>
+
+                <!-- Commute History -->
+                <div class="bg-white dark:bg-graphite rounded-2xl hairline overflow-hidden">
+                    <div class="px-5 py-4 border-b border-stoneborder dark:border-darkborder">
+                        <h3 class="text-base font-bold">Commute History</h3>
+                    </div>
+                    <div id="commute-list" class="divide-y divide-stoneborder dark:divide-darkborder"></div>
+                </div>
+            </section>
+
+            <!-- ======================================================= -->
+            <!-- 3. ASK JENNY (AI FINANCIAL ADVISOR)                     -->
+            <!-- ======================================================= -->
+            <section id="page-jenny" class="page-section hidden space-y-5">
+                <div class="bg-white dark:bg-graphite rounded-2xl hairline p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <div class="jenny-avatar w-14 h-14 rounded-2xl bg-pine/10 dark:bg-sage/15 text-pine dark:text-sage flex items-center justify-center shrink-0 hairline">
+                            <i data-lucide="sparkles" class="w-7 h-7"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-2xl font-extrabold tracking-tight">Ask Jenny</h2>
+                            <p class="text-sm text-olivemuted dark:text-stonemuted mt-0.5">Your AI financial advisor — spots overspending and gives practical budget tips.</p>
+                        </div>
+                    </div>
+                    <button id="btn-jenny-analyze" type="button"
+                        class="btn-tactile shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-pine hover:bg-pinehover dark:bg-sage dark:hover:bg-sagehover text-white dark:text-obsidian text-sm font-bold shadow-sm">
+                        <i data-lucide="wand-2" class="w-4 h-4"></i>
+                        <span>Analyze My Spending</span>
+                    </button>
+                </div>
+
+                <div id="jenny-key-banner" class="hidden bg-brass/10 dark:bg-gold/10 border border-brass/30 dark:border-gold/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <p class="text-sm font-semibold text-bronze dark:text-gold">Add your free Gemini API key in <strong>Settings</strong> to activate Jenny.</p>
+                    <button id="btn-jenny-goto-settings" type="button" class="btn-tactile shrink-0 px-4 py-2 rounded-xl bg-pine dark:bg-sage text-white dark:text-obsidian text-xs font-bold">Open Settings</button>
+                </div>
+
+                <div class="bg-white dark:bg-graphite rounded-2xl hairline overflow-hidden flex flex-col min-h-[440px]">
+                    <div id="jenny-chat" class="flex-1 p-5 space-y-4 overflow-y-auto max-h-[520px]">
+                        <div class="bg-chalk dark:bg-graphiteelev rounded-2xl p-4 space-y-3 hairline">
+                            <p class="text-sm sm:text-base leading-relaxed">Hi! I’m <strong>Jenny</strong>. Ask me anything about your expenses, payment modes, commute costs, or savings—or tap a quick prompt:</p>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" class="jenny-chip btn-tactile px-3.5 py-2 rounded-xl bg-white dark:bg-graphite hairline hover:border-pine dark:hover:border-sage text-xs sm:text-sm font-semibold">Where am I overspending?</button>
+                                <button type="button" class="jenny-chip btn-tactile px-3.5 py-2 rounded-xl bg-white dark:bg-graphite hairline hover:border-pine dark:hover:border-sage text-xs sm:text-sm font-semibold">Break down my UPI vs Credit Card spend</button>
+                                <button type="button" class="jenny-chip btn-tactile px-3.5 py-2 rounded-xl bg-white dark:bg-graphite hairline hover:border-pine dark:hover:border-sage text-xs sm:text-sm font-semibold">How much am I spending on commute?</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form id="jenny-form" class="p-3.5 border-t border-stoneborder dark:border-darkborder bg-chalk/60 dark:bg-obsidian/40 flex items-center gap-2.5">
+                        <input id="jenny-input" type="text" required placeholder="Ask Jenny about your finances..."
+                            class="flex-1 px-4 py-2.5 rounded-xl hairline bg-white dark:bg-graphiteelev text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-pine/40 dark:focus:ring-sage/40">
+                        <button type="submit" class="btn-tactile inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-pine hover:bg-pinehover dark:bg-sage dark:hover:bg-sagehover text-white dark:text-obsidian text-sm font-bold">
+                            <span>Send</span>
+                            <i data-lucide="arrow-up" class="w-4 h-4"></i>
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- ======================================================= -->
+            <!-- 4. SETTINGS (REMOVAL MANAGEMENT, API KEY, CSV, STATUS)  -->
+            <!-- ======================================================= -->
+            <section id="page-settings" class="page-section hidden space-y-6">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Settings</h2>
+                    <p class="text-sm sm:text-base text-olivemuted dark:text-stonemuted mt-0.5">Manage your custom categories & people, Jenny's AI key, theme, and CSV backups.</p>
+                </div>
+
+                <!-- MANAGE CATEGORIES & PEOPLE (DEDICATED REMOVAL SECTION) -->
+                <div class="bg-white dark:bg-graphite rounded-2xl hairline p-6 space-y-5">
+                    <div>
+                        <h3 class="text-lg font-extrabold">Manage Categories & People</h3>
+                        <p class="text-sm text-olivemuted dark:text-stonemuted mt-0.5">Add new items anytime while logging expenses—or review and remove custom items cleanly from here.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Custom Categories List -->
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h4 class="text-sm font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted">Custom Categories</h4>
+                                <span id="settings-cat-count" class="text-xs font-bold text-olivemuted dark:text-stonemuted">0</span>
+                            </div>
+                            <form id="settings-add-cat-form" class="flex gap-2">
+                                <input id="settings-add-cat-input" type="text" required placeholder="Add new category..."
+                                    class="flex-1 px-3.5 py-2 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-sm focus:outline-none focus:ring-2 focus:ring-pine/40 dark:focus:ring-sage/40">
+                                <button type="submit" class="btn-tactile px-4 py-2 rounded-xl bg-pine hover:bg-pinehover dark:bg-sage dark:hover:bg-sagehover text-white dark:text-obsidian text-xs font-bold">Add</button>
+                            </form>
+                            <div id="settings-cat-list" class="divide-y divide-stoneborder dark:divide-darkborder rounded-xl hairline overflow-hidden"></div>
+                        </div>
+
+                        <!-- Custom People & Groups List -->
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h4 class="text-sm font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted">Custom People & Groups</h4>
+                                <span id="settings-people-count" class="text-xs font-bold text-olivemuted dark:text-stonemuted">0</span>
+                            </div>
+                            <form id="settings-add-person-form" class="flex gap-2">
+                                <input id="settings-add-person-input" type="text" required placeholder="Add person or group..."
+                                    class="flex-1 px-3.5 py-2 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-sm focus:outline-none focus:ring-2 focus:ring-pine/40 dark:focus:ring-sage/40">
+                                <button type="submit" class="btn-tactile px-4 py-2 rounded-xl bg-pine hover:bg-pinehover dark:bg-sage dark:hover:bg-sagehover text-white dark:text-obsidian text-xs font-bold">Add</button>
+                            </form>
+                            <div id="settings-people-list" class="divide-y divide-stoneborder dark:divide-darkborder rounded-xl hairline overflow-hidden"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Jenny's Gemini API Key -->
+                <div class="bg-white dark:bg-graphite rounded-2xl hairline p-6 space-y-4">
+                    <div>
+                        <h3 class="text-lg font-extrabold">Jenny’s Gemini API Key</h3>
+                        <p class="text-sm text-olivemuted dark:text-stonemuted mt-0.5">Stored in Firestore (<code class="font-mono text-xs">settings/ai</code>) so Jenny works across all your devices. Get a free key at <a href="https://aistudio.google.com" target="_blank" rel="noopener" class="text-pine dark:text-gold font-bold underline">aistudio.google.com</a>.</p>
+                    </div>
+                    <form id="form-gemini-key" class="flex flex-col sm:flex-row gap-2.5">
+                        <input id="input-gemini-key" type="password" placeholder="Paste Gemini API key (AIza...)"
+                            class="flex-1 px-4 py-2.5 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-sm font-mono focus:outline-none focus:ring-2 focus:ring-pine/40 dark:focus:ring-sage/40">
+                        <button type="submit" class="btn-tactile px-5 py-2.5 rounded-xl bg-pine hover:bg-pinehover dark:bg-sage dark:hover:bg-sagehover text-white dark:text-obsidian text-sm font-bold">Save Key</button>
+                    </form>
+                </div>
+
+                <!-- CSV Export / Import & Firebase Status -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-white dark:bg-graphite rounded-2xl hairline p-5 flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-base font-bold">CSV Backup & Import</h3>
+                            <p class="text-xs text-olivemuted dark:text-stonemuted mt-0.5">Export or bulk-import expenses for large datasets.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input id="csv-import-input" type="file" accept=".csv,text/csv" class="hidden">
+                            <button id="btn-import-csv" type="button" class="btn-tactile inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl hairline bg-chalk dark:bg-graphiteelev hover:border-pine/50 dark:hover:border-gold/50 text-xs sm:text-sm font-bold">
+                                <i data-lucide="upload" class="w-4 h-4"></i>
+                                <span>Import CSV</span>
+                            </button>
+                            <button id="btn-export-csv" type="button" class="btn-tactile inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl hairline bg-chalk dark:bg-graphiteelev hover:border-pine/50 dark:hover:border-gold/50 text-xs sm:text-sm font-bold">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                                <span>Export CSV</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-graphite rounded-2xl hairline p-5 flex items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-base font-bold">Cloud Firestore</h3>
+                            <p class="text-xs text-olivemuted dark:text-stonemuted mt-0.5">Project: <span class="font-mono font-bold text-charcoal dark:text-offwhite">expense-tracker-59b83</span></p>
+                        </div>
+                        <span id="settings-sync-badge" class="px-3 py-1 rounded-full bg-pine/10 dark:bg-sage/15 text-pine dark:text-sage text-xs font-bold">Connected</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ==================== MOBILE BOTTOM NAV BAR ==================== -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-graphite/95 backdrop-blur-md border-t border-stoneborder dark:border-darkborder px-2 py-2 grid grid-cols-4 gap-1">
+        <button type="button" data-nav="dashboard" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold">
+            <i data-lucide="layout-dashboard" class="w-5 h-5 mb-0.5"></i>
+            <span>Dashboard</span>
+        </button>
+        <button type="button" data-nav="commute" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold">
+            <i data-lucide="car" class="w-5 h-5 mb-0.5"></i>
+            <span>Commute</span>
+        </button>
+        <button type="button" data-nav="jenny" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold">
+            <i data-lucide="sparkles" class="w-5 h-5 mb-0.5"></i>
+            <span>Jenny</span>
+        </button>
+        <button type="button" data-nav="settings" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold">
+            <i data-lucide="settings" class="w-5 h-5 mb-0.5"></i>
+            <span>Settings</span>
+        </button>
+    </nav>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- 1. ADD / EDIT EXPENSE MODAL -->
+    <div id="modal-expense" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-obsidian/65 backdrop-blur-xs">
+        <div class="modal-panel bg-white dark:bg-graphite rounded-2xl hairline shadow-2xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 border-b border-stoneborder dark:border-darkborder flex items-center justify-between shrink-0">
+                <h3 id="exp-modal-title" class="text-xl font-extrabold">Add Expense</h3>
+                <button type="button" data-close="modal-expense" class="p-1.5 rounded-lg text-olivemuted dark:text-stonemuted hover:bg-chalk dark:hover:bg-graphiteelev"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="form-expense" class="p-6 space-y-4 overflow-y-auto">
+                <input type="hidden" id="exp-id">
+
+                <!-- Amount & Date -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="exp-amount" class="block text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted mb-1.5">Amount (₹) *</label>
+                        <input id="exp-amount" type="number" step="0.01" min="0.01" required placeholder="0.00"
+                            class="num-tabular w-full px-3.5 py-2.5 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-lg font-bold focus:outline-none focus:ring-2 focus:ring-pine/40 dark:focus:ring-sage/40">
+                    </div>
+                    <div>
+                        <label for="exp-date" class="block text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted mb-1.5">Date *</label>
+                        <input id="exp-date" type="date" required
+                            class="w-full px-3.5 py-2.5 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-pine/40 dark:focus:ring-sage/40">
+                    </div>
+                </div>
+
+                <!-- Category + Inline Quick-Add (NO delete buttons, NO optional checkboxes) -->
+                <div>
+                    <label for="exp-category" class="block text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted mb-1.5">Category *</label>
+                    <select id="exp-category" required class="w-full px-3.5 py-2.5 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-pine/40 dark:focus:ring-sage/40"></select>
+                    <div class="mt-2 flex gap-2">
+                        <input id="quick-cat-input" type="text" placeholder="+ New category name..."
+                            class="flex-1 px-3 py-1.5 rounded-lg hairline bg-white dark:bg-obsidian text-xs font-medium focus:outline-none focus:ring-2 focus:ring-pine/40 dark:focus:ring-sage/40">
+                        <button id="btn-quick-cat" type="button" class="btn-tactile px-3 py-1.5 rounded-lg bg-pine/10 hover:bg-pine/20 dark:bg-sage/15 dark:hover:bg-sage/25 text-pine dark:text-sage text-xs font-bold">Add</button>
+                    </div>
+                </div>
+
+                <!-- Mode of Payment -->
+                <div>
+                    <label for="exp-mode" class="block text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted mb-1.5">Mode of Payment *</label>
+                    <select id="exp-mode" required class="w-full px-3.5 py-2.5 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-pine/40 dark:focus:ring-sage/40">
+                        <option value="UPI">UPI</option>
+                        <option value="Credit Card">Credit Card</option>
+                        <option value="Debit Card">Debit Card</option>
+                        <option value="Cash">Cash</option>
+                        <option value="Net Banking">Net Banking</option>
+                        <option value="Other">Other (Custom)</option>
+                    </select>
+                    <input id="exp-mode-custom" type="text" placeholder="Enter custom payment mode..."
+                        class="hidden mt-2 w-full px-3.5 py-2 rounded-xl hairline bg-white dark:bg-obsidian text-sm font-medium focus:outline-none focus:ring-2 focus:ring-pine/40 dark:focus:ring-sage/40">
+                </div>
+
+                <!-- Spent With + Inline Quick-Add -->
+                <div>
+                    <label for="exp-companion" class="block text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted mb-1.5">Spent With</label>
+                    <select id="exp-companion" class="w-full px-3.5 py-2.5 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-pine/40 dark:focus:ring-sage/40"></select>
+                    <div class="mt-2 flex gap-2">
+                        <input id="quick-person-input" type="text" placeholder="+ Add person or group..."
+                            class="flex-1 px-3 py-1.5 rounded-lg hairline bg-white dark:bg-obsidian text-xs font-medium focus:outline-none focus:ring-2 focus:ring-pine/40 dark:focus:ring-sage/40">
+                        <button id="btn-quick-person" type="button" class="btn-tactile px-3 py-1.5 rounded-lg bg-pine/10 hover:bg-pine/20 dark:bg-sage/15 dark:hover:bg-sage/25 text-pine dark:text-sage text-xs font-bold">Add</button>
+                    </div>
+                </div>
+
+                <!-- Description / Notes -->
+                <div>
+                    <label for="exp-note" class="block text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted mb-1.5">Description / Notes</label>
+                    <input id="exp-note" type="text" maxlength="140" placeholder="e.g., Lunch with team, Shell petrol..."
+                        class="w-full px-3.5 py-2.5 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-sm focus:outline-none focus:ring-2 focus:ring-pine/40 dark:focus:ring-sage/40">
+                </div>
+
+                <!-- Optional Collapsible Fuel Rate -->
+                <details class="rounded-xl hairline bg-chalk/70 dark:bg-graphiteelev/60 px-3.5 py-2.5">
+                    <summary class="text-xs font-bold text-olivemuted dark:text-stonemuted cursor-pointer select-none">Optional: Add Fuel Rate (₹/L)</summary>
+                    <div class="mt-2.5 grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="exp-fuel-rate" class="block text-[11px] font-bold text-olivemuted dark:text-stonemuted mb-1">Price per Liter (₹/L)</label>
+                            <input id="exp-fuel-rate" type="number" step="0.01" min="0" placeholder="e.g., 107.40"
+                                class="num-tabular w-full px-3 py-1.5 rounded-lg hairline bg-white dark:bg-obsidian text-sm font-semibold">
+                        </div>
+                        <div>
+                            <label for="exp-fuel-liters" class="block text-[11px] font-bold text-olivemuted dark:text-stonemuted mb-1">Liters (Auto)</label>
+                            <input id="exp-fuel-liters" type="number" step="0.01" min="0" placeholder="0.00"
+                                class="num-tabular w-full px-3 py-1.5 rounded-lg hairline bg-white dark:bg-obsidian text-sm font-semibold">
+                        </div>
+                    </div>
+                </details>
+
+                <div class="flex justify-end gap-2.5 pt-2">
+                    <button type="button" data-close="modal-expense" class="btn-tactile px-4 py-2.5 rounded-xl hairline text-sm font-bold">Cancel</button>
+                    <button type="submit" class="btn-tactile px-5 py-2.5 rounded-xl bg-pine hover:bg-pinehover dark:bg-sage dark:hover:bg-sagehover text-white dark:text-obsidian text-sm font-bold shadow-sm">Save Expense</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. LOG COMMUTE MODAL -->
+    <div id="modal-commute" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-obsidian/65 backdrop-blur-xs">
+        <div class="modal-panel bg-white dark:bg-graphite rounded-2xl hairline shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="px-6 py-4 border-b border-stoneborder dark:border-darkborder flex items-center justify-between">
+                <h3 class="text-xl font-extrabold">Log Commute Trip</h3>
+                <button type="button" data-close="modal-commute" class="p-1.5 rounded-lg text-olivemuted dark:text-stonemuted hover:bg-chalk dark:hover:bg-graphiteelev"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="form-commute" class="p-6 space-y-4">
+                <div>
+                    <label for="com-date" class="block text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted mb-1.5">Date</label>
+                    <input id="com-date" type="date" required class="w-full px-3.5 py-2.5 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-sm font-semibold">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted mb-1.5">Whose Car?</label>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" id="btn-com-mine" class="btn-tactile py-2.5 px-3 rounded-xl border-2 border-pine dark:border-sage bg-pine/10 dark:bg-sage/15 text-pine dark:text-sage font-bold text-sm">My Car</button>
+                        <button type="button" id="btn-com-col" class="btn-tactile py-2.5 px-3 rounded-xl hairline bg-chalk dark:bg-graphiteelev font-bold text-sm">Colleague's Car</button>
+                    </div>
+                </div>
+                <div id="com-col-fields" class="hidden space-y-3 p-4 rounded-xl bg-chalk dark:bg-graphiteelev hairline">
+                    <div>
+                        <label for="com-col-select" class="block text-xs font-bold text-olivemuted dark:text-stonemuted mb-1">Colleague Name</label>
+                        <select id="com-col-select" class="w-full px-3 py-2 rounded-lg hairline bg-white dark:bg-obsidian text-sm font-semibold"></select>
+                        <div class="mt-2 flex gap-2">
+                            <input id="quick-col-input" type="text" placeholder="+ Add colleague name..." class="flex-1 px-3 py-1.5 rounded-lg hairline bg-white dark:bg-obsidian text-xs">
+                            <button id="btn-quick-col" type="button" class="btn-tactile px-3 py-1.5 rounded-lg bg-pine/10 dark:bg-sage/15 text-pine dark:text-sage text-xs font-bold">Add</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="com-auto-fare" class="block text-xs font-bold text-olivemuted dark:text-stonemuted mb-1">Auto Fare to Colleague's Home (₹)</label>
+                        <input id="com-auto-fare" type="number" min="0" value="0" class="num-tabular w-full px-3 py-2 rounded-lg hairline bg-white dark:bg-obsidian text-sm font-bold">
+                    </div>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input id="com-log-exp" type="checkbox" class="w-4 h-4 accent-pine dark:accent-sage">
+                        <span class="text-xs font-semibold">Also log auto fare as an Expense</span>
+                    </label>
+                    <div id="com-exp-cat-wrap" class="hidden">
+                        <label for="com-exp-cat" class="block text-[11px] font-bold text-olivemuted dark:text-stonemuted mb-1">Expense Category</label>
+                        <select id="com-exp-cat" class="w-full px-3 py-1.5 rounded-lg hairline bg-white dark:bg-obsidian text-xs font-semibold"></select>
+                    </div>
+                </div>
+                <div>
+                    <label for="com-note" class="block text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted mb-1.5">Notes</label>
+                    <input id="com-note" type="text" placeholder="Optional note..." class="w-full px-3.5 py-2.5 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-sm">
+                </div>
+                <div class="flex justify-end gap-2.5 pt-2">
+                    <button type="button" data-close="modal-commute" class="btn-tactile px-4 py-2.5 rounded-xl hairline text-sm font-bold">Cancel</button>
+                    <button type="submit" class="btn-tactile px-5 py-2.5 rounded-xl bg-pine hover:bg-pinehover dark:bg-sage dark:hover:bg-sagehover text-white dark:text-obsidian text-sm font-bold">Save Trip</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. RECORD LENT MODAL -->
+    <div id="modal-lent" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-obsidian/65 backdrop-blur-xs">
+        <div class="modal-panel bg-white dark:bg-graphite rounded-2xl hairline shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="px-6 py-4 border-b border-stoneborder dark:border-darkborder flex items-center justify-between">
+                <h3 class="text-xl font-extrabold">Record Money Lent</h3>
+                <button type="button" data-close="modal-lent" class="p-1.5 rounded-lg text-olivemuted dark:text-stonemuted hover:bg-chalk dark:hover:bg-graphiteelev"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="form-lent" class="p-6 space-y-4">
+                <div>
+                    <label for="lent-person" class="block text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted mb-1.5">Person's Name *</label>
+                    <input id="lent-person" type="text" required placeholder="Who did you lend to?" class="w-full px-3.5 py-2.5 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-sm font-semibold">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="lent-amount" class="block text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted mb-1.5">Amount (₹) *</label>
+                        <input id="lent-amount" type="number" step="0.01" min="1" required placeholder="0" class="num-tabular w-full px-3.5 py-2.5 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-base font-bold">
+                    </div>
+                    <div>
+                        <label for="lent-date" class="block text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted mb-1.5">Date *</label>
+                        <input id="lent-date" type="date" required class="w-full px-3.5 py-2.5 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-sm font-semibold">
+                    </div>
+                </div>
+                <div>
+                    <label for="lent-note" class="block text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted mb-1.5">Note</label>
+                    <input id="lent-note" type="text" placeholder="Optional reason..." class="w-full px-3.5 py-2.5 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-sm">
+                </div>
+                <div class="flex justify-end gap-2.5 pt-2">
+                    <button type="button" data-close="modal-lent" class="btn-tactile px-4 py-2.5 rounded-xl hairline text-sm font-bold">Cancel</button>
+                    <button type="submit" class="btn-tactile px-5 py-2.5 rounded-xl bg-pine hover:bg-pinehover dark:bg-sage dark:hover:bg-sagehover text-white dark:text-obsidian text-sm font-bold">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. REPAYMENT MODAL -->
+    <div id="modal-repay" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-obsidian/65 backdrop-blur-xs">
+        <div class="modal-panel bg-white dark:bg-graphite rounded-2xl hairline shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="px-6 py-4 border-b border-stoneborder dark:border-darkborder flex items-center justify-between">
+                <h3 class="text-xl font-extrabold">Record Repayment</h3>
+                <button type="button" data-close="modal-repay" class="p-1.5 rounded-lg text-olivemuted dark:text-stonemuted hover:bg-chalk dark:hover:bg-graphiteelev"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="form-repay" class="p-6 space-y-4">
+                <input type="hidden" id="repay-id">
+                <p id="repay-info" class="text-sm font-semibold text-olivemuted dark:text-stonemuted"></p>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="repay-amt" class="block text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted mb-1.5">Received (₹)</label>
+                        <input id="repay-amt" type="number" step="0.01" min="1" required class="num-tabular w-full px-3.5 py-2.5 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-base font-bold">
+                    </div>
+                    <div>
+                        <label for="repay-date" class="block text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted mb-1.5">Date</label>
+                        <input id="repay-date" type="date" required class="w-full px-3.5 py-2.5 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-sm font-semibold">
+                    </div>
+                </div>
+                <div>
+                    <label for="repay-note" class="block text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted mb-1.5">Note</label>
+                    <input id="repay-note" type="text" placeholder="e.g., UPI, Cash..." class="w-full px-3.5 py-2.5 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-sm">
+                </div>
+                <div class="flex justify-end gap-2.5 pt-2">
+                    <button type="button" data-close="modal-repay" class="btn-tactile px-4 py-2.5 rounded-xl hairline text-sm font-bold">Cancel</button>
+                    <button type="submit" class="btn-tactile px-5 py-2.5 rounded-xl bg-pine hover:bg-pinehover dark:bg-sage dark:hover:bg-sagehover text-white dark:text-obsidian text-sm font-bold">Save Repayment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 5. CONFIRMATION MODAL (REFINED DARK BRONZE / OCHRE — NEVER RED) -->
+    <div id="modal-confirm" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-obsidian/65 backdrop-blur-xs">
+        <div class="modal-panel bg-white dark:bg-graphite rounded-2xl hairline shadow-2xl w-full max-w-sm p-6 space-y-4">
+            <h3 id="confirm-title" class="text-lg font-extrabold">Confirm Removal</h3>
+            <p id="confirm-msg" class="text-sm text-olivemuted dark:text-stonemuted"></p>
+            <div class="flex justify-end gap-2.5">
+                <button type="button" data-close="modal-confirm" class="btn-tactile px-4 py-2 rounded-xl hairline text-sm font-bold">Cancel</button>
+                <button id="btn-confirm-ok" type="button" class="btn-tactile px-4 py-2 rounded-xl bg-bronze hover:opacity-90 dark:bg-ochre text-white dark:text-obsidian text-sm font-bold">Remove</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed bottom-20 lg:bottom-6 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-charcoal dark:bg-offwhite text-white dark:text-charcoal text-sm font-bold shadow-xl">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-sage dark:text-pine"></i>
+        <span id="toast-text">Saved</span>
+    </div>
+
+    <!-- ==================== APPLICATION SCRIPT ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // ==========================================
+        // 1. HARD-WIRED FIREBASE CONFIGURATION
+        // ==========================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyCAHrxBr32HKzw_VHyiV2uyQBxSJUe6g28",
+            authDomain: "expense-tracker-59b83.firebaseapp.com",
+            projectId: "expense-tracker-59b83",
+            storageBucket: "expense-tracker-59b83.firebasestorage.app",
+            messagingSenderId: "119004189471",
+            appId: "1:119004189471:web:42e4b6191c04de27f7d62a",
+            measurementId: "G-6GGBL2CTQ0"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Firestore Collections
+        const COL_EXPENSES = collection(db, 'expenses');
+        const COL_CATEGORIES = collection(db, 'categories');
+        const COL_PEOPLE = collection(db, 'people');
+        const COL_COMMUTES = collection(db, 'commutes');
+        const COL_LENT = collection(db, 'lentRecords');
+        const DOC_SETTINGS_AI = doc(db, 'settings', 'ai');
+        const DOC_SETTINGS_PREFS = doc(db, 'settings', 'prefs');
+
+        // ==========================================
+        // 2. STATE (100% CLOUD SYNCED, NO LOCALSTORAGE)
+        // ==========================================
+        function getTodayISO() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+        const todayISO = getTodayISO();
+        const DEFAULT_COMPANIONS = ['Solo', 'Friends', 'Family', 'Colleagues'];
+
+        // Strictly Greens, Golds, Olives, and Warm Neutrals
+        const CHART_PALETTE = ['#1A4D3E', '#4EA87F', '#B59656', '#6F8F5A', '#8C8577', '#346B56', '#D4B475', '#5B635D'];
+
+        const state = {
+            theme: 'light',
+            geminiApiKey: '',
+            categories: [],
+            expenses: [],
+            people: [], // { id, name, type: 'companion' | 'colleague' }
+            commutes: [],
+            lentRecords: []
+        };
+
+        const ui = {
+            page: 'dashboard',
+            sidebarCollapsed: false,
+            viewMode: 'monthly',
+            selectedDate: todayISO,
+            selectedMonth: todayISO.slice(0, 7),
+            selectedYear: todayISO.slice(0, 4),
+            barChartMode: 'mode', // 'mode' | 'companion'
+            subtab: 'expenses', // 'expenses' | 'lent'
+            search: '',
+            filterCat: 'All',
+            filterMode: 'All',
+            filterComp: 'All',
+            expPage: 1,
+            pageSize: 25,
+            lentFilter: 'all',
+            comPeriod: 'monthly',
+            comCarType: 'mine',
+            confirmFn: null
+        };
+
+        let charts = { cat: null, bar: null, trend: null, com: null };
+
+        // ==========================================
+        // 3. HELPERS
+        // ==========================================
+        function formatINR(n) {
+            const num = Number(n) || 0;
+            return new Intl.NumberFormat('en-IN', {
+                style: 'currency', currency: 'INR',
+                maximumFractionDigits: num % 1 === 0 ? 0 : 2
+            }).format(num);
+        }
+
+        function formatDate(iso) {
+            if (!iso) return '';
+            const [y, m, d] = iso.split('-').map(Number);
+            return new Date(y, m - 1, d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+
+        function formatMonth(ym) {
+            const [y, m] = ym.split('-').map(Number);
+            return new Date(y, m - 1, 1).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+        }
+
+        function esc(s) {
+            return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            document.getElementById('toast-text').textContent = msg;
+            el.classList.remove('hidden', 'toast-enter');
+            void el.offsetWidth;
+            el.classList.add('flex', 'toast-enter');
+            clearTimeout(window.__t);
+            window.__t = setTimeout(() => { el.classList.add('hidden'); el.classList.remove('flex'); }, 2600);
+        }
+
+        function openModal(id) {
+            const m = document.getElementById(id);
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closeModal(id) {
+            const m = document.getElementById(id);
+            m.classList.add('hidden'); m.classList.remove('flex');
+        }
+        function askConfirm(title, msg, fn) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-msg').textContent = msg;
+            ui.confirmFn = fn;
+            openModal('modal-confirm');
+        }
+
+        function applyTheme(theme) {
+            const isDark = theme === 'dark';
+            document.documentElement.classList.toggle('dark', isDark);
+            document.getElementById('theme-text').textContent = isDark ? 'Light Mode' : 'Dark Mode';
+            document.getElementById('theme-icon').setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+            document.getElementById('mob-theme-icon').setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+            lucide.createIcons();
+        }
+
+        function setCloudStatus(status, errMsg = '') {
+            const dot = document.getElementById('cloud-dot');
+            const label = document.getElementById('cloud-label');
+            const errEl = document.getElementById('cloud-error');
+            const mobDot = document.getElementById('mob-cloud-dot');
+            const mobText = document.getElementById('mob-cloud-text');
+            const badge = document.getElementById('settings-sync-badge');
+
+            if (status === 'synced') {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-pine dark:bg-sage shrink-0';
+                label.textContent = 'Connected: expense-tracker-59b83';
+                errEl.classList.add('hidden');
+                mobDot.className = 'w-2 h-2 rounded-full bg-pine dark:bg-sage';
+                mobText.textContent = 'Connected';
+                if (badge) { badge.textContent = 'Connected'; badge.className = 'px-3 py-1 rounded-full bg-pine/10 dark:bg-sage/15 text-pine dark:text-sage text-xs font-bold'; }
+            } else if (status === 'syncing') {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-brass dark:bg-gold animate-pulse shrink-0';
+                label.textContent = 'Connecting: expense-tracker-59b83';
+                mobDot.className = 'w-2 h-2 rounded-full bg-brass dark:bg-gold animate-pulse';
+                mobText.textContent = 'Syncing...';
+            } else {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-bronze dark:bg-ochre shrink-0';
+                label.textContent = 'Firestore Warning';
+                errEl.textContent = errMsg;
+                errEl.classList.remove('hidden');
+                mobDot.className = 'w-2 h-2 rounded-full bg-bronze dark:bg-ochre';
+                mobText.textContent = 'Sync Issue';
+                if (badge) { badge.textContent = 'Check Rules'; badge.className = 'px-3 py-1 rounded-full bg-bronze/15 dark:bg-ochre/15 text-bronze dark:text-ochre text-xs font-bold'; }
+            }
+        }
+
+        // ==========================================
+        // 4. REAL-TIME FIRESTORE SYNC
+        // ==========================================
+        function onSnapErr(err) {
+            console.error('Firestore error:', err);
+            const msg = err.code === 'permission-denied' ? 'Update Firestore Rules in Firebase Console.' : err.message;
+            setCloudStatus('error', msg);
+        }
+
+        function initRealtimeSync() {
+            setCloudStatus('syncing');
+
+            onSnapshot(DOC_SETTINGS_PREFS, snap => {
+                if (snap.exists() && snap.data().theme) {
+                    state.theme = snap.data().theme;
+                    applyTheme(state.theme);
+                }
+                setCloudStatus('synced');
+                renderAll();
+            }, onSnapErr);
+
+            onSnapshot(DOC_SETTINGS_AI, snap => {
+                if (snap.exists()) {
+                    state.geminiApiKey = snap.data().geminiApiKey || '';
+                    document.getElementById('input-gemini-key').value = state.geminiApiKey;
+                }
+                setCloudStatus('synced');
+                renderJennyBanner();
+            }, onSnapErr);
+
+            onSnapshot(COL_CATEGORIES, snap => {
+                state.categories = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+                setCloudStatus('synced');
+                renderAll();
+            }, onSnapErr);
+
+            onSnapshot(COL_EXPENSES, snap => {
+                state.expenses = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                setCloudStatus('synced');
+                renderAll();
+            }, onSnapErr);
+
+            onSnapshot(COL_PEOPLE, snap => {
+                state.people = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+                setCloudStatus('synced');
+                renderAll();
+            }, onSnapErr);
+
+            onSnapshot(COL_COMMUTES, snap => {
+                state.commutes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                setCloudStatus('synced');
+                renderAll();
+            }, onSnapErr);
+
+            onSnapshot(COL_LENT, snap => {
+                state.lentRecords = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                setCloudStatus('synced');
+                renderAll();
+            }, onSnapErr);
+        }
+
+        // ==========================================
+        // 5. DATA QUERIES
+        // ==========================================
+        function getCatName(id) {
+            return state.categories.find(c => c.id === id)?.name || 'Uncategorized';
+        }
+        function getAllCompanions() {
+            const custom = state.people.filter(p => p.type === 'companion').map(p => p.name);
+            return Array.from(new Set([...DEFAULT_COMPANIONS, ...custom]));
+        }
+        function getColleagues() {
+            return state.people.filter(p => p.type === 'colleague').map(p => p.name);
+        }
+
+        function filterByPeriod(items) {
+            return items.filter(x => {
+                if (!x.date) return false;
+                if (ui.viewMode === 'daily') return x.date === ui.selectedDate;
+                if (ui.viewMode === 'monthly') return x.date.startsWith(ui.selectedMonth);
+                if (ui.viewMode === 'yearly') return x.date.startsWith(ui.selectedYear);
+                return true;
+            });
+        }
+
+        function getFilteredExpenses() {
+            const q = ui.search.trim().toLowerCase();
+            return filterByPeriod(state.expenses).filter(e => {
+                if (ui.filterCat !== 'All' && e.categoryId !== ui.filterCat) return false;
+                if (ui.filterMode !== 'All' && (e.paymentMode || 'UPI') !== ui.filterMode) return false;
+                if (ui.filterComp !== 'All' && (e.companion || 'Solo') !== ui.filterComp) return false;
+                if (q) {
+                    const text = `${e.note || ''} ${getCatName(e.categoryId)} ${e.paymentMode || ''} ${e.companion || ''} ${e.amount} ${e.date}`.toLowerCase();
+                    if (!text.includes(q)) return false;
+                }
+                return true;
+            }).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
+        }
+
+        // ==========================================
+        // 6. RENDERING
+        // ==========================================
+        function renderNavigation() {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const active = btn.dataset.nav === ui.page;
+                btn.className = active
+                    ? 'nav-btn btn-tactile w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold bg-pine/10 dark:bg-sage/15 text-pine dark:text-sage'
+                    : 'nav-btn btn-tactile w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-olivemuted dark:text-stonemuted hover:bg-chalk dark:hover:bg-graphiteelev hover:text-charcoal dark:hover:text-offwhite';
+            });
+            document.querySelectorAll('.mob-nav-btn').forEach(btn => {
+                const active = btn.dataset.nav === ui.page;
+                btn.className = active
+                    ? 'mob-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold text-pine dark:text-sage bg-pine/10 dark:bg-sage/15'
+                    : 'mob-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold text-olivemuted dark:text-stonemuted';
+            });
+            document.querySelectorAll('.page-section').forEach(sec => {
+                const show = sec.id === `page-${ui.page}`;
+                if (show) {
+                    sec.classList.remove('hidden', 'page-enter');
+                    void sec.offsetWidth;
+                    sec.classList.add('page-enter');
+                } else {
+                    sec.classList.add('hidden');
+                }
+            });
+        }
+
+        function updatePeriodSlider() {
+            const activeBtn = document.querySelector(`.period-btn[data-view="${ui.viewMode}"]`);
+            const slider = document.getElementById('period-slider');
+            if (activeBtn && slider) {
+                slider.style.width = `${activeBtn.offsetWidth}px`;
+                slider.style.transform = `translateX(${activeBtn.offsetLeft - 4}px)`;
+            }
+            document.querySelectorAll('.period-btn').forEach(b => {
+                const isAct = b.dataset.view === ui.viewMode;
+                b.className = isAct
+                    ? 'period-btn relative z-10 px-4 py-2 rounded-lg text-sm font-bold transition-colors text-pine dark:text-sage'
+                    : 'period-btn relative z-10 px-4 py-2 rounded-lg text-sm font-bold transition-colors text-olivemuted dark:text-stonemuted';
+            });
+        }
+
+        function renderPeriodControls() {
+            const pD = document.getElementById('picker-daily');
+            const pM = document.getElementById('picker-monthly');
+            const pY = document.getElementById('picker-yearly');
+            const pA = document.getElementById('picker-all-label');
+            const prev = document.getElementById('btn-period-prev');
+            const next = document.getElementById('btn-period-next');
+
+            [pD, pM, pY, pA].forEach(x => x.classList.add('hidden'));
+            prev.classList.remove('hidden'); next.classList.remove('hidden');
+
+            const years = new Set([todayISO.slice(0, 4), ui.selectedYear]);
+            state.expenses.forEach(e => { if (e.date) years.add(e.date.slice(0, 4)); });
+            pY.innerHTML = Array.from(years).sort().reverse().map(y => `<option value="${y}">${y}</option>`).join('');
+
+            if (ui.viewMode === 'daily') { pD.classList.remove('hidden'); pD.value = ui.selectedDate; }
+            else if (ui.viewMode === 'monthly') { pM.classList.remove('hidden'); pM.value = ui.selectedMonth; }
+            else if (ui.viewMode === 'yearly') { pY.classList.remove('hidden'); pY.value = ui.selectedYear; }
+            else { pA.classList.remove('hidden'); prev.classList.add('hidden'); next.classList.add('hidden'); }
+
+            requestAnimationFrame(updatePeriodSlider);
+        }
+
+        function renderDashboard() {
+            const periodList = filterByPeriod(state.expenses);
+            const total = periodList.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+            const pText = ui.viewMode === 'daily' ? formatDate(ui.selectedDate)
+                : ui.viewMode === 'monthly' ? formatMonth(ui.selectedMonth)
+                : ui.viewMode === 'yearly' ? `Year ${ui.selectedYear}` : 'All Time';
+
+            document.getElementById('kpi-total').textContent = formatINR(total);
+            document.getElementById('kpi-period').textContent = pText;
+            document.getElementById('kpi-count').textContent = periodList.length;
+
+            const catTotals = {};
+            periodList.forEach(e => {
+                const name = getCatName(e.categoryId);
+                catTotals[name] = (catTotals[name] || 0) + (Number(e.amount) || 0);
+            });
+            const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+            document.getElementById('kpi-top-cat').textContent = sortedCats.length ? sortedCats[0][0] : '—';
+            document.getElementById('kpi-top-cat-amt').textContent = sortedCats.length ? formatINR(sortedCats[0][1]) : 'No data yet';
+
+            const uniqueDays = new Set(periodList.map(e => e.date)).size;
+            document.getElementById('kpi-avg').textContent = formatINR(uniqueDays ? total / uniqueDays : 0);
+
+            // Charts (Strictly Greens, Golds, Olives, Warm Neutrals)
+            const isDark = document.documentElement.classList.contains('dark');
+            const txtColor = isDark ? '#919A93' : '#5B635D';
+            const gridColor = isDark ? '#252C27' : '#E3E6DF';
+            const primaryAccent = isDark ? '#4EA87F' : '#1A4D3E';
+            const secondaryAccent = isDark ? '#D4B475' : '#A8894C';
+
+            if (charts.cat) charts.cat.destroy();
+            charts.cat = new Chart(document.getElementById('chart-category'), {
+                type: 'doughnut',
+                data: {
+                    labels: sortedCats.length ? sortedCats.map(x => x[0]) : ['No Data'],
+                    datasets: [{
+                        data: sortedCats.length ? sortedCats.map(x => x[1]) : [1],
+                        backgroundColor: sortedCats.length ? sortedCats.map((_, i) => CHART_PALETTE[i % CHART_PALETTE.length]) : [gridColor],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false, cutout: '68%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: txtColor, boxWidth: 10, font: { size: 11, weight: '600' } } },
+                        tooltip: { enabled: sortedCats.length > 0, callbacks: { label: c => ` ${c.label}: ${formatINR(c.raw)}` } }
+                    }
+                }
+            });
+
+            // Bar chart (Mode vs Companion)
+            const barMap = {};
+            periodList.forEach(e => {
+                const k = ui.barChartMode === 'mode' ? (e.paymentMode || 'UPI') : (e.companion || 'Solo');
+                barMap[k] = (barMap[k] || 0) + (Number(e.amount) || 0);
+            });
+            const barKeys = Object.keys(barMap);
+            document.getElementById('chart-bar-sub').textContent = ui.barChartMode === 'mode' ? 'By payment mode' : 'By spent with';
+            if (charts.bar) charts.bar.destroy();
+            charts.bar = new Chart(document.getElementById('chart-bar'), {
+                type: 'bar',
+                data: {
+                    labels: barKeys.length ? barKeys : ['None'],
+                    datasets: [{ data: barKeys.length ? barKeys.map(k => barMap[k]) : [0], backgroundColor: primaryAccent, borderRadius: 6, barThickness: 18 }]
+                },
+                options: {
+                    indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${formatINR(c.raw)}` } } },
+                    scales: { x: { grid: { color: gridColor }, ticks: { color: txtColor } }, y: { grid: { display: false }, ticks: { color: txtColor, font: { weight: '600' } } } }
+                }
+            });
+
+            // Trend Line/Area Chart
+            document.getElementById('chart-trend-sub').textContent = pText;
+            let tLabels = [], tVals = [];
+            if (ui.viewMode === 'monthly') {
+                const [y, m] = ui.selectedMonth.split('-').map(Number);
+                const days = new Date(y, m, 0).getDate();
+                const map = {};
+                for (let d = 1; d <= days; d++) map[d] = 0;
+                periodList.forEach(e => { const d = Number(e.date.split('-')[2]); if (map[d] !== undefined) map[d] += Number(e.amount) || 0; });
+                tLabels = Object.keys(map); tVals = Object.values(map);
+            } else {
+                const byDate = {};
+                periodList.forEach(e => { byDate[e.date] = (byDate[e.date] || 0) + (Number(e.amount) || 0); });
+                tLabels = Object.keys(byDate).sort().slice(-14);
+                tVals = tLabels.map(d => byDate[d]);
+            }
+            if (charts.trend) charts.trend.destroy();
+            charts.trend = new Chart(document.getElementById('chart-trend'), {
+                type: 'line',
+                data: {
+                    labels: tLabels.length ? tLabels : ['—'],
+                    datasets: [{
+                        data: tVals.length ? tVals : [0],
+                        borderColor: secondaryAccent,
+                        backgroundColor: isDark ? 'rgba(212, 180, 117, 0.14)' : 'rgba(168, 137, 76, 0.14)',
+                        fill: true, tension: 0.35, pointRadius: 2.5
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${formatINR(c.raw)}` } } },
+                    scales: { x: { grid: { display: false }, ticks: { color: txtColor } }, y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: txtColor } } }
+                }
+            });
+
+            // Filter Dropdowns
+            const catSel = document.getElementById('filter-cat');
+            catSel.innerHTML = `<option value="All">All Categories</option>` + state.categories.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+            catSel.value = ui.filterCat;
+
+            const modes = Array.from(new Set(['UPI', 'Credit Card', 'Debit Card', 'Cash', 'Net Banking', ...state.expenses.map(e => e.paymentMode).filter(Boolean)]));
+            const modeSel = document.getElementById('filter-mode');
+            modeSel.innerHTML = `<option value="All">All Payment Modes</option>` + modes.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+            modeSel.value = ui.filterMode;
+
+            const compSel = document.getElementById('filter-comp');
+            compSel.innerHTML = `<option value="All">Spent With: Everyone</option>` + getAllCompanions().map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+            compSel.value = ui.filterComp;
+
+            // Render Expenses List
+            const filtered = getFilteredExpenses();
+            document.getElementById('tx-count-label').textContent = `${filtered.length} ${filtered.length === 1 ? 'entry' : 'entries'}`;
+            const container = document.getElementById('expenses-list');
+            const pag = document.getElementById('exp-pagination');
+
+            if (!filtered.length) {
+                container.innerHTML = `<div class="p-10 text-center text-sm text-olivemuted dark:text-stonemuted">No expenses found for ${pText}. Click <strong>Add Expense</strong> to record one.</div>`;
+                pag.classList.add('hidden');
+            } else {
+                const totalPages = Math.max(1, Math.ceil(filtered.length / ui.pageSize));
+                if (ui.expPage > totalPages) ui.expPage = totalPages;
+                const start = (ui.expPage - 1) * ui.pageSize;
+                const pageItems = filtered.slice(start, start + ui.pageSize);
+
+                if (filtered.length > ui.pageSize) {
+                    pag.classList.remove('hidden');
+                    document.getElementById('exp-page-info').textContent = `Showing ${start + 1}–${Math.min(start + ui.pageSize, filtered.length)} of ${filtered.length}`;
+                    document.getElementById('exp-page-num').textContent = `${ui.expPage} / ${totalPages}`;
+                    document.getElementById('btn-prev-page').disabled = ui.expPage <= 1;
+                    document.getElementById('btn-next-page').disabled = ui.expPage >= totalPages;
+                } else {
+                    pag.classList.add('hidden');
+                }
+
+                container.innerHTML = pageItems.map(e => {
+                    const catName = getCatName(e.categoryId);
+                    const fuelBadge = Number(e.fuelRate) > 0 ? `<span class="num-tabular px-2 py-0.5 rounded-md bg-brass/15 dark:bg-gold/15 text-brass dark:text-gold text-[11px] font-bold">₹${Number(e.fuelRate).toFixed(2)}/L</span>` : '';
+                    return `
+                        <div class="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-chalk/70 dark:hover:bg-graphiteelev/50 transition-colors">
+                            <div class="space-y-1 min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="px-2.5 py-0.5 rounded-lg bg-pine/10 dark:bg-sage/15 text-pine dark:text-sage text-xs font-bold">${esc(catName)}</span>
+                                    <span class="px-2 py-0.5 rounded-md hairline bg-chalk dark:bg-obsidian text-[11px] font-bold">${esc(e.paymentMode || 'UPI')}</span>
+                                    <span class="text-xs font-medium text-olivemuted dark:text-stonemuted">${formatDate(e.date)}</span>
+                                    <span class="text-xs font-medium text-olivemuted dark:text-stonemuted">· ${esc(e.companion || 'Solo')}</span>
+                                    ${fuelBadge}
+                                </div>
+                                <p class="text-sm sm:text-base font-semibold truncate">${esc(e.note || catName)}</p>
+                            </div>
+                            <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+                                <span class="num-tabular text-lg font-bold">${formatINR(e.amount)}</span>
+                                <div class="flex gap-1.5">
+                                    <button type="button" data-edit-exp="${e.id}" class="btn-edit-exp btn-tactile px-2.5 py-1.5 rounded-lg hairline text-xs font-bold hover:border-pine dark:hover:border-sage">Edit</button>
+                                    <button type="button" data-del-exp="${e.id}" class="btn-del-exp btn-tactile px-2.5 py-1.5 rounded-lg hairline text-bronze dark:text-ochre text-xs font-bold hover:border-bronze dark:hover:border-ochre">Delete</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            renderLentSubtab();
+        }
+
+        function renderLentSubtab() {
+            let totalLent = 0, totalRepaid = 0;
+            state.lentRecords.forEach(l => {
+                totalLent += Number(l.amount) || 0;
+                totalRepaid += (l.repayments || []).reduce((s, r) => s + Number(r.amount), 0);
+            });
+            const totalDue = Math.max(0, totalLent - totalRepaid);
+
+            document.getElementById('lent-sum-total').textContent = formatINR(totalLent);
+            document.getElementById('lent-sum-repaid').textContent = formatINR(totalRepaid);
+            document.getElementById('lent-sum-due').textContent = formatINR(totalDue);
+
+            const pill = document.getElementById('lent-due-pill');
+            if (totalDue > 0) { pill.textContent = formatINR(totalDue); pill.classList.remove('hidden'); }
+            else pill.classList.add('hidden');
+
+            const list = state.lentRecords.filter(l => {
+                const paid = (l.repayments || []).reduce((s, r) => s + Number(r.amount), 0);
+                const rem = Math.max(0, Number(l.amount) - paid);
+                if (ui.lentFilter === 'pending') return rem > 0;
+                if (ui.lentFilter === 'settled') return rem <= 0;
+                return true;
+            }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+            const container = document.getElementById('lent-list');
+            if (!list.length) {
+                container.innerHTML = `<div class="p-10 text-center text-sm text-olivemuted dark:text-stonemuted">No lent records here.</div>`;
+                return;
+            }
+            container.innerHTML = list.map(l => {
+                const paid = (l.repayments || []).reduce((s, r) => s + Number(r.amount), 0);
+                const rem = Math.max(0, Number(l.amount) - paid);
+                const settled = rem <= 0;
+                return `
+                    <div class="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <p class="text-base font-bold">${esc(l.person)}</p>
+                                <span class="num-tabular px-2 py-0.5 rounded-md text-[11px] font-bold ${settled ? 'bg-pine/10 dark:bg-sage/15 text-pine dark:text-sage' : 'bg-brass/15 dark:bg-gold/15 text-brass dark:text-gold'}">
+                                    ${settled ? 'Repaid' : `Due: ${formatINR(rem)}`}
+                                </span>
+                            </div>
+                            <p class="text-xs text-olivemuted dark:text-stonemuted mt-0.5">Lent ${formatINR(l.amount)} on ${formatDate(l.date)} ${l.note ? `· ${esc(l.note)}` : ''}</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            ${!settled ? `<button type="button" data-repay="${l.id}" class="btn-repay btn-tactile px-3 py-1.5 rounded-lg bg-pine dark:bg-sage text-white dark:text-obsidian text-xs font-bold">Record Repayment</button>` : ''}
+                            <button type="button" data-del-lent="${l.id}" class="btn-del-lent btn-tactile px-2.5 py-1.5 rounded-lg hairline text-bronze dark:text-ochre text-xs font-bold">Delete</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderCommute() {
+            const list = state.commutes.filter(c => {
+                if (!c.date) return false;
+                if (ui.comPeriod === 'monthly') return c.date.startsWith(todayISO.slice(0, 7));
+                if (ui.comPeriod === 'yearly') return c.date.startsWith(todayISO.slice(0, 4));
+                return true;
+            }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+            const mine = list.filter(c => c.carType === 'mine').length;
+            const col = list.filter(c => c.carType === 'colleague').length;
+            const auto = list.reduce((s, c) => s + (Number(c.autoFare) || 0), 0);
+
+            document.getElementById('com-total').textContent = list.length;
+            document.getElementById('com-mine').textContent = mine;
+            document.getElementById('com-col').textContent = col;
+            document.getElementById('com-auto').textContent = formatINR(auto);
+
+            const drivers = { 'My Car': { trips: mine, auto: 0 } };
+            list.filter(c => c.carType === 'colleague').forEach(c => {
+                const name = c.colleagueName || 'Colleague';
+                if (!drivers[name]) drivers[name] = { trips: 0, auto: 0 };
+                drivers[name].trips++;
+                drivers[name].auto += Number(c.autoFare) || 0;
+            });
+
+            document.getElementById('commute-scorecard').innerHTML = Object.entries(drivers).map(([name, info]) => `
+                <div class="flex items-center justify-between p-3 rounded-xl bg-chalk dark:bg-graphiteelev hairline">
+                    <div>
+                        <p class="text-sm font-bold">${name === 'My Car' ? 'My Car' : `${esc(name)}'s Car`}</p>
+                        ${info.auto > 0 ? `<p class="num-tabular text-xs text-olivemuted dark:text-stonemuted">Auto fare: ${formatINR(info.auto)}</p>` : ''}
+                    </div>
+                    <span class="num-tabular px-3 py-1 rounded-lg bg-white dark:bg-graphite hairline text-xs font-bold">${info.trips} trips</span>
+                </div>
+            `).join('');
+
+            const isDark = document.documentElement.classList.contains('dark');
+            const txtColor = isDark ? '#919A93' : '#5B635D';
+            const primaryAccent = isDark ? '#4EA87F' : '#1A4D3E';
+            const secondaryAccent = isDark ? '#D4B475' : '#A8894C';
+
+            if (charts.com) charts.com.destroy();
+            charts.com = new Chart(document.getElementById('chart-commute'), {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(drivers),
+                    datasets: [{
+                        data: Object.values(drivers).map(d => d.trips),
+                        backgroundColor: Object.keys(drivers).map(k => k === 'My Car' ? primaryAccent : secondaryAccent),
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { x: { ticks: { color: txtColor, font: { weight: '600' } } }, y: { beginAtZero: true, ticks: { stepSize: 1, color: txtColor } } }
+                }
+            });
+
+            document.getElementById('commute-list').innerHTML = list.length ? list.map(c => `
+                <div class="px-5 py-4 flex items-center justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold ${c.carType === 'mine' ? 'bg-pine/10 dark:bg-sage/15 text-pine dark:text-sage' : 'bg-brass/15 dark:bg-gold/15 text-brass dark:text-gold'}">
+                                ${c.carType === 'mine' ? 'My Car' : `${esc(c.colleagueName)}'s Car`}
+                            </span>
+                            <span class="text-xs font-medium text-olivemuted dark:text-stonemuted">${formatDate(c.date)}</span>
+                        </div>
+                        ${c.note ? `<p class="text-sm mt-1">${esc(c.note)}</p>` : ''}
+                    </div>
+                    <div class="flex items-center gap-3">
+                        ${Number(c.autoFare) > 0 ? `<span class="num-tabular text-sm font-bold">Auto: ${formatINR(c.autoFare)}</span>` : ''}
+                        <button type="button" data-del-com="${c.id}" class="btn-del-com btn-tactile px-2.5 py-1 rounded-lg hairline text-bronze dark:text-ochre text-xs font-bold">Delete</button>
+                    </div>
+                </div>
+            `).join('') : `<div class="p-10 text-center text-sm text-olivemuted dark:text-stonemuted">No commute trips logged for this period.</div>`;
+        }
+
+        function renderSettings() {
+            document.getElementById('settings-cat-count').textContent = state.categories.length;
+            const catList = document.getElementById('settings-cat-list');
+            catList.innerHTML = state.categories.length ? state.categories.map(c => `
+                <div class="px-4 py-3 flex items-center justify-between bg-chalk/50 dark:bg-graphiteelev/40">
+                    <span class="text-sm font-semibold">${esc(c.name)}</span>
+                    <button type="button" data-rm-cat="${c.id}" class="btn-rm-cat btn-tactile px-2.5 py-1 rounded-lg text-xs font-bold text-bronze dark:text-ochre hover:bg-bronze/10 dark:hover:bg-ochre/15">Remove</button>
+                </div>
+            `).join('') : `<div class="p-4 text-xs text-olivemuted dark:text-stonemuted text-center">No custom categories yet.</div>`;
+
+            document.getElementById('settings-people-count').textContent = state.people.length;
+            const pplList = document.getElementById('settings-people-list');
+            pplList.innerHTML = state.people.length ? state.people.map(p => `
+                <div class="px-4 py-3 flex items-center justify-between bg-chalk/50 dark:bg-graphiteelev/40">
+                    <div>
+                        <span class="text-sm font-semibold">${esc(p.name)}</span>
+                        <span class="ml-2 text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-pine/10 dark:bg-sage/15 text-pine dark:text-sage">${p.type === 'colleague' ? 'Carpool' : 'Spent With'}</span>
+                    </div>
+                    <button type="button" data-rm-person="${p.id}" class="btn-rm-person btn-tactile px-2.5 py-1 rounded-lg text-xs font-bold text-bronze dark:text-ochre hover:bg-bronze/10 dark:hover:bg-ochre/15">Remove</button>
+                </div>
+            `).join('') : `<div class="p-4 text-xs text-olivemuted dark:text-stonemuted text-center">No custom people added yet.</div>`;
+        }
+
+        function renderJennyBanner() {
+            document.getElementById('jenny-key-banner').classList.toggle('hidden', !!state.geminiApiKey);
+        }
+
+        function renderAll() {
+            renderNavigation();
+            renderPeriodControls();
+            renderDashboard();
+            renderCommute();
+            renderSettings();
+            renderJennyBanner();
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 7. JENNY AI ADVISOR (GEMINI 2.5 FLASH)
+        // ==========================================
+        function buildJennyContext() {
+            const byCat = {}, byMode = {}, byComp = {};
+            state.expenses.forEach(e => {
+                const amt = Number(e.amount) || 0;
+                const c = getCatName(e.categoryId); byCat[c] = (byCat[c] || 0) + amt;
+                const m = e.paymentMode || 'UPI'; byMode[m] = (byMode[m] || 0) + amt;
+                const w = e.companion || 'Solo'; byComp[w] = (byComp[w] || 0) + amt;
+            });
+            return JSON.stringify({
+                currency: 'INR (₹)',
+                totalSpent: state.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0),
+                transactionCount: state.expenses.length,
+                byCategory: byCat,
+                byPaymentMode: byMode,
+                byCompanion: byComp,
+                commute: {
+                    myCarTrips: state.commutes.filter(c => c.carType === 'mine').length,
+                    colleagueCarTrips: state.commutes.filter(c => c.carType === 'colleague').length,
+                    totalAutoFare: state.commutes.reduce((s, c) => s + (Number(c.autoFare) || 0), 0)
+                }
+            });
+        }
+
+        function formatMd(md) {
+            return esc(md)
+                .replace(/^### (.*$)/gim, '<h4 class="text-sm font-extrabold mt-3 mb-1 text-pine dark:text-sage">$1</h4>')
+                .replace(/^## (.*$)/gim, '<h3 class="text-base font-extrabold mt-3 mb-1 text-pine dark:text-sage">$1</h3>')
+                .replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold">$1</strong>')
+                .replace(/^\* (.*$)/gim, '<li class="ml-4 list-disc">$1</li>')
+                .replace(/^- (.*$)/gim, '<li class="ml-4 list-disc">$1</li>')
+                .replace(/\n/g, '<br>');
+        }
+
+        async function askJenny(prompt) {
+            const box = document.getElementById('jenny-chat');
+            box.innerHTML += `<div class="flex justify-end"><div class="max-w-lg bg-pine dark:bg-sage text-white dark:text-obsidian rounded-2xl px-4 py-2.5 text-sm font-semibold">${esc(prompt)}</div></div>`;
+
+            if (!state.geminiApiKey) {
+                box.innerHTML += `<div class="bg-chalk dark:bg-graphiteelev rounded-2xl p-4 text-sm hairline">Please add your free Gemini API key in <strong>Settings</strong> first so I can analyze your expenses.</div>`;
+                box.scrollTop = box.scrollHeight;
+                return;
+            }
+
+            const lid = `jload-${Date.now()}`;
+            box.innerHTML += `<div id="${lid}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-chalk dark:bg-graphiteelev hairline text-xs font-semibold text-olivemuted dark:text-stonemuted"><span>Jenny is analyzing</span><span class="flex gap-1"><span class="typing-dot w-1.5 h-1.5 rounded-full bg-pine dark:bg-sage"></span><span class="typing-dot w-1.5 h-1.5 rounded-full bg-pine dark:bg-sage"></span><span class="typing-dot w-1.5 h-1.5 rounded-full bg-pine dark:bg-sage"></span></span></div>`;
+            box.scrollTop = box.scrollHeight;
+
+            const sys = "You are Jenny, a sharp, warm, elder-friendly Indian personal finance advisor in SpendWise. Use INR (₹). Give concise, actionable advice with clear headings and bullet points.";
+            let reply = "Couldn't reach Gemini right now. Please check your API key in Settings.";
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: `Data:\n${buildJennyContext()}\n\nQuestion:\n${prompt}` }] }],
+                        systemInstruction: { parts: [{ text: sys }] }
+                    })
+                });
+                const data = await res.json();
+                reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || data?.error?.message || reply;
+            } catch (err) { reply = `Network error: ${err.message}`; }
+
+            document.getElementById(lid)?.remove();
+            box.innerHTML += `<div class="bg-chalk dark:bg-graphiteelev rounded-2xl p-4 text-sm leading-relaxed hairline"><p class="text-[11px] font-bold uppercase tracking-wider text-pine dark:text-sage mb-1">Jenny</p>${formatMd(reply)}</div>`;
+            box.scrollTop = box.scrollHeight;
+        }
+
+        // ==========================================
+        // 8. MODALS & INTERACTIONS
+        // ==========================================
+        function populateExpenseSelects(selectedCatId = null, selectedComp = null) {
+            const catSel = document.getElementById('exp-category');
+            catSel.innerHTML = state.categories.length
+                ? state.categories.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')
+                : `<option value="">— Add a category below first —</option>`;
+            if (selectedCatId) catSel.value = selectedCatId;
+
+            const compSel = document.getElementById('exp-companion');
+            const comps = getAllCompanions();
+            compSel.innerHTML = comps.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+            if (selectedComp) compSel.value = selectedComp;
+        }
+
+        function openExpenseModal(edit = null) {
+            document.getElementById('exp-modal-title').textContent = edit ? 'Edit Expense' : 'Add Expense';
+            document.getElementById('exp-id').value = edit ? edit.id : '';
+            document.getElementById('exp-amount').value = edit ? edit.amount : '';
+            document.getElementById('exp-date').value = edit ? edit.date : todayISO;
+            populateExpenseSelects(edit?.categoryId, edit?.companion);
+
+            const stdModes = ['UPI', 'Credit Card', 'Debit Card', 'Cash', 'Net Banking'];
+            const modeSel = document.getElementById('exp-mode');
+            const modeCustom = document.getElementById('exp-mode-custom');
+            if (edit && edit.paymentMode && !stdModes.includes(edit.paymentMode)) {
+                modeSel.value = 'Other';
+                modeCustom.value = edit.paymentMode;
+                modeCustom.classList.remove('hidden');
+            } else {
+                modeSel.value = edit?.paymentMode || 'UPI';
+                modeCustom.value = '';
+                modeCustom.classList.add('hidden');
+            }
+
+            document.getElementById('exp-note').value = edit?.note || '';
+            document.getElementById('exp-fuel-rate').value = edit?.fuelRate || '';
+            document.getElementById('exp-fuel-liters').value = edit?.fuelLiters || '';
+            document.getElementById('quick-cat-input').value = '';
+            document.getElementById('quick-person-input').value = '';
+            openModal('modal-expense');
+        }
+
+        function setComCar(type) {
+            ui.comCarType = type;
+            document.getElementById('btn-com-mine').className = type === 'mine'
+                ? 'btn-tactile py-2.5 px-3 rounded-xl border-2 border-pine dark:border-sage bg-pine/10 dark:bg-sage/15 text-pine dark:text-sage font-bold text-sm'
+                : 'btn-tactile py-2.5 px-3 rounded-xl hairline bg-chalk dark:bg-graphiteelev font-bold text-sm';
+            document.getElementById('btn-com-col').className = type === 'colleague'
+                ? 'btn-tactile py-2.5 px-3 rounded-xl border-2 border-brass dark:border-gold bg-brass/15 dark:bg-gold/15 text-brass dark:text-gold font-bold text-sm'
+                : 'btn-tactile py-2.5 px-3 rounded-xl hairline bg-chalk dark:bg-graphiteelev font-bold text-sm';
+            document.getElementById('com-col-fields').classList.toggle('hidden', type !== 'colleague');
+        }
+
+        function populateCommuteSelects(selectCol = null) {
+            const cols = getColleagues();
+            const sel = document.getElementById('com-col-select');
+            sel.innerHTML = cols.length ? cols.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('') : `<option value="">Add a colleague below...</option>`;
+            if (selectCol) sel.value = selectCol;
+            document.getElementById('com-exp-cat').innerHTML = state.categories.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+        }
+
+        function shiftPeriod(delta) {
+            if (ui.viewMode === 'daily') {
+                const [y, m, d] = ui.selectedDate.split('-').map(Number);
+                const dt = new Date(y, m - 1, d + delta);
+                ui.selectedDate = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+            } else if (ui.viewMode === 'monthly') {
+                const [y, m] = ui.selectedMonth.split('-').map(Number);
+                const dt = new Date(y, m - 1 + delta, 1);
+                ui.selectedMonth = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+            } else if (ui.viewMode === 'yearly') {
+                ui.selectedYear = String(Number(ui.selectedYear) + delta);
+            }
+            renderAll();
+        }
+
+        function bindEvents() {
+            // Navigation
+            document.querySelectorAll('[data-nav]').forEach(b => b.addEventListener('click', () => { ui.page = b.dataset.nav; renderAll(); }));
+            document.getElementById('btn-jenny-goto-settings').addEventListener('click', () => { ui.page = 'settings'; renderAll(); });
+
+            // Sidebar collapse
+            document.getElementById('btn-collapse-sidebar').addEventListener('click', () => {
+                ui.sidebarCollapsed = !ui.sidebarCollapsed;
+                const sb = document.getElementById('desktop-sidebar');
+                sb.classList.toggle('w-64', !ui.sidebarCollapsed);
+                sb.classList.toggle('w-20', ui.sidebarCollapsed);
+                document.querySelectorAll('.sidebar-label').forEach(el => el.classList.toggle('hidden', ui.sidebarCollapsed));
+            });
+
+            // Theme toggle
+            const toggleTheme = async () => {
+                const next = state.theme === 'dark' ? 'light' : 'dark';
+                state.theme = next;
+                applyTheme(next);
+                renderDashboard();
+                renderCommute();
+                await setDoc(DOC_SETTINGS_PREFS, { theme: next }, { merge: true });
+            };
+            document.getElementById('btn-theme-toggle').addEventListener('click', toggleTheme);
+            document.getElementById('btn-mob-theme').addEventListener('click', toggleTheme);
+
+            // Close modals
+            document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
+            document.getElementById('btn-confirm-ok').addEventListener('click', () => { if (ui.confirmFn) ui.confirmFn(); closeModal('modal-confirm'); });
+
+            // Add Expense buttons
+            ['btn-sidebar-add', 'btn-mob-add', 'btn-dash-add'].forEach(id => document.getElementById(id).addEventListener('click', () => openExpenseModal()));
+
+            // Period controls
+            document.querySelectorAll('.period-btn').forEach(b => b.addEventListener('click', () => { ui.viewMode = b.dataset.view; ui.expPage = 1; renderAll(); }));
+            document.getElementById('picker-daily').addEventListener('change', e => { ui.selectedDate = e.target.value; renderAll(); });
+            document.getElementById('picker-monthly').addEventListener('change', e => { ui.selectedMonth = e.target.value; renderAll(); });
+            document.getElementById('picker-yearly').addEventListener('change', e => { ui.selectedYear = e.target.value; renderAll(); });
+            document.getElementById('btn-period-prev').addEventListener('click', () => shiftPeriod(-1));
+            document.getElementById('btn-period-next').addEventListener('click', () => shiftPeriod(1));
+            window.addEventListener('resize', () => requestAnimationFrame(updatePeriodSlider));
+
+            // Bar chart mode toggle
+            document.getElementById('btn-bar-mode').addEventListener('click', () => {
+                ui.barChartMode = 'mode';
+                document.getElementById('btn-bar-mode').className = 'px-2.5 py-1 rounded-md bg-white dark:bg-graphiteelev text-pine dark:text-sage';
+                document.getElementById('btn-bar-comp').className = 'px-2.5 py-1 rounded-md text-olivemuted dark:text-stonemuted';
+                renderDashboard();
+            });
+            document.getElementById('btn-bar-comp').addEventListener('click', () => {
+                ui.barChartMode = 'companion';
+                document.getElementById('btn-bar-comp').className = 'px-2.5 py-1 rounded-md bg-white dark:bg-graphiteelev text-pine dark:text-sage';
+                document.getElementById('btn-bar-mode').className = 'px-2.5 py-1 rounded-md text-olivemuted dark:text-stonemuted';
+                renderDashboard();
+            });
+
+            // Subtle Sub-tabs: Expenses | Lent & Due
+            const switchSubtab = (tab) => {
+                ui.subtab = tab;
+                const isExp = tab === 'expenses';
+                document.getElementById('panel-subtab-expenses').classList.toggle('hidden', !isExp);
+                document.getElementById('panel-subtab-lent').classList.toggle('hidden', isExp);
+                document.getElementById('subtab-expenses-actions').classList.toggle('hidden', !isExp);
+                document.getElementById('subtab-lent-actions').classList.toggle('hidden', isExp);
+                document.getElementById('subtab-expenses').className = isExp
+                    ? 'btn-tactile px-4 py-1.5 rounded-lg text-sm font-bold bg-white dark:bg-graphiteelev text-pine dark:text-sage shadow-xs'
+                    : 'btn-tactile px-4 py-1.5 rounded-lg text-sm font-bold text-olivemuted dark:text-stonemuted hover:text-charcoal dark:hover:text-offwhite';
+                document.getElementById('subtab-lent').className = !isExp
+                    ? 'btn-tactile px-4 py-1.5 rounded-lg text-sm font-bold bg-white dark:bg-graphiteelev text-pine dark:text-sage shadow-xs inline-flex items-center gap-1.5'
+                    : 'btn-tactile px-4 py-1.5 rounded-lg text-sm font-bold text-olivemuted dark:text-stonemuted hover:text-charcoal dark:hover:text-offwhite inline-flex items-center gap-1.5';
+            };
+            document.getElementById('subtab-expenses').addEventListener('click', () => switchSubtab('expenses'));
+            document.getElementById('subtab-lent').addEventListener('click', () => switchSubtab('lent'));
+
+            // Expense filters
+            document.getElementById('filter-search').addEventListener('input', e => { ui.search = e.target.value; ui.expPage = 1; renderDashboard(); });
+            document.getElementById('filter-cat').addEventListener('change', e => { ui.filterCat = e.target.value; ui.expPage = 1; renderDashboard(); });
+            document.getElementById('filter-mode').addEventListener('change', e => { ui.filterMode = e.target.value; ui.expPage = 1; renderDashboard(); });
+            document.getElementById('filter-comp').addEventListener('change', e => { ui.filterComp = e.target.value; ui.expPage = 1; renderDashboard(); });
+            document.getElementById('btn-prev-page').addEventListener('click', () => { if (ui.expPage > 1) { ui.expPage--; renderDashboard(); } });
+            document.getElementById('btn-next-page').addEventListener('click', () => { ui.expPage++; renderDashboard(); });
+
+            // Expense Modal: Quick-add Category (clears immediately, selects new)
+            document.getElementById('btn-quick-cat').addEventListener('click', async () => {
+                const inp = document.getElementById('quick-cat-input');
+                const name = inp.value.trim();
+                if (!name) return;
+                inp.value = '';
+                const docRef = await addDoc(COL_CATEGORIES, { name });
+                setTimeout(() => populateExpenseSelects(docRef.id, document.getElementById('exp-companion').value), 120);
+                showToast(`Added "${name}"`);
+            });
+
+            // Expense Modal: Quick-add Person/Group (clears immediately, selects new)
+            document.getElementById('btn-quick-person').addEventListener('click', async () => {
+                const inp = document.getElementById('quick-person-input');
+                const name = inp.value.trim();
+                if (!name) return;
+                inp.value = '';
+                await addDoc(COL_PEOPLE, { name, type: 'companion' });
+                setTimeout(() => populateExpenseSelects(document.getElementById('exp-category').value, name), 120);
+                showToast(`Added "${name}"`);
+            });
+
+            // Expense Modal: Payment mode Other toggle & Fuel auto-calc
+            document.getElementById('exp-mode').addEventListener('change', e => {
+                document.getElementById('exp-mode-custom').classList.toggle('hidden', e.target.value !== 'Other');
+            });
+            const calcLiters = () => {
+                const a = parseFloat(document.getElementById('exp-amount').value);
+                const r = parseFloat(document.getElementById('exp-fuel-rate').value);
+                if (a > 0 && r > 0) document.getElementById('exp-fuel-liters').value = (a / r).toFixed(2);
+            };
+            document.getElementById('exp-amount').addEventListener('input', calcLiters);
+            document.getElementById('exp-fuel-rate').addEventListener('input', calcLiters);
+
+            // Save Expense
+            document.getElementById('form-expense').addEventListener('submit', async e => {
+                e.preventDefault();
+                const catId = document.getElementById('exp-category').value;
+                if (!catId) { showToast('Please add/select a category first.'); return; }
+                const modeVal = document.getElementById('exp-mode').value;
+                const paymentMode = modeVal === 'Other' ? (document.getElementById('exp-mode-custom').value.trim() || 'Other') : modeVal;
+
+                const id = document.getElementById('exp-id').value;
+                const payload = {
+                    amount: parseFloat(document.getElementById('exp-amount').value),
+                    date: document.getElementById('exp-date').value,
+                    categoryId: catId,
+                    paymentMode,
+                    companion: document.getElementById('exp-companion').value || 'Solo',
+                    note: document.getElementById('exp-note').value.trim(),
+                    fuelRate: parseFloat(document.getElementById('exp-fuel-rate').value) || 0,
+                    fuelLiters: parseFloat(document.getElementById('exp-fuel-liters').value) || 0,
+                    createdAt: Date.now()
+                };
+                if (id) await updateDoc(doc(db, 'expenses', id), payload);
+                else await addDoc(COL_EXPENSES, payload);
+                closeModal('modal-expense');
+                showToast(id ? 'Expense updated' : 'Expense saved');
+            });
+
+            // Edit / Delete Expense
+            document.getElementById('expenses-list').addEventListener('click', e => {
+                const ed = e.target.closest('.btn-edit-exp');
+                if (ed) { openExpenseModal(state.expenses.find(x => x.id === ed.dataset.editExp)); return; }
+                const dl = e.target.closest('.btn-del-exp');
+                if (dl) {
+                    askConfirm('Delete Expense?', 'This will permanently remove the transaction from Firestore.', async () => {
+                        await deleteDoc(doc(db, 'expenses', dl.dataset.delExp));
+                        showToast('Expense deleted');
+                    });
+                }
+            });
+
+            // Lent & Due actions
+            document.getElementById('lent-filter').addEventListener('change', e => { ui.lentFilter = e.target.value; renderLentSubtab(); });
+            document.getElementById('btn-add-lent').addEventListener('click', () => {
+                document.getElementById('lent-person').value = '';
+                document.getElementById('lent-amount').value = '';
+                document.getElementById('lent-date').value = todayISO;
+                document.getElementById('lent-note').value = '';
+                openModal('modal-lent');
+            });
+            document.getElementById('form-lent').addEventListener('submit', async e => {
+                e.preventDefault();
+                await addDoc(COL_LENT, {
+                    person: document.getElementById('lent-person').value.trim(),
+                    amount: parseFloat(document.getElementById('lent-amount').value),
+                    date: document.getElementById('lent-date').value,
+                    note: document.getElementById('lent-note').value.trim(),
+                    repayments: [],
+                    createdAt: Date.now()
+                });
+                closeModal('modal-lent');
+                showToast('Record saved');
+            });
+            document.getElementById('lent-list').addEventListener('click', e => {
+                const rp = e.target.closest('.btn-repay');
+                if (rp) {
+                    const rec = state.lentRecords.find(l => l.id === rp.dataset.repay);
+                    if (rec) {
+                        const paid = (rec.repayments || []).reduce((s, r) => s + Number(r.amount), 0);
+                        const rem = Math.max(0, Number(rec.amount) - paid);
+                        document.getElementById('repay-id').value = rec.id;
+                        document.getElementById('repay-info').textContent = `${rec.person} owes ${formatINR(rem)}.`;
+                        document.getElementById('repay-amt').value = rem;
+                        document.getElementById('repay-date').value = todayISO;
+                        document.getElementById('repay-note').value = '';
+                        openModal('modal-repay');
+                    }
+                    return;
+                }
+                const dl = e.target.closest('.btn-del-lent');
+                if (dl) {
+                    askConfirm('Delete Record?', 'Remove this lent record permanently?', async () => {
+                        await deleteDoc(doc(db, 'lentRecords', dl.dataset.delLent));
+                        showToast('Record removed');
+                    });
+                }
+            });
+            document.getElementById('form-repay').addEventListener('submit', async e => {
+                e.preventDefault();
+                const id = document.getElementById('repay-id').value;
+                const rec = state.lentRecords.find(l => l.id === id);
+                if (rec) {
+                    const updated = [...(rec.repayments || []), {
+                        amount: parseFloat(document.getElementById('repay-amt').value),
+                        date: document.getElementById('repay-date').value,
+                        note: document.getElementById('repay-note').value.trim()
+                    }];
+                    await updateDoc(doc(db, 'lentRecords', id), { repayments: updated });
+                    closeModal('modal-repay');
+                    showToast('Repayment recorded');
+                }
+            });
+
+            // Commute
+            document.getElementById('commute-period').addEventListener('change', e => { ui.comPeriod = e.target.value; renderCommute(); });
+            document.getElementById('btn-add-commute').addEventListener('click', () => {
+                document.getElementById('com-date').value = todayISO;
+                document.getElementById('com-auto-fare').value = '0';
+                document.getElementById('com-note').value = '';
+                document.getElementById('com-log-exp').checked = false;
+                document.getElementById('com-exp-cat-wrap').classList.add('hidden');
+                populateCommuteSelects();
+                setComCar('mine');
+                openModal('modal-commute');
+            });
+            document.getElementById('btn-com-mine').addEventListener('click', () => setComCar('mine'));
+            document.getElementById('btn-com-col').addEventListener('click', () => setComCar('colleague'));
+            document.getElementById('com-log-exp').addEventListener('change', e => document.getElementById('com-exp-cat-wrap').classList.toggle('hidden', !e.target.checked));
+            document.getElementById('btn-quick-col').addEventListener('click', async () => {
+                const inp = document.getElementById('quick-col-input');
+                const name = inp.value.trim();
+                if (!name) return;
+                inp.value = '';
+                await addDoc(COL_PEOPLE, { name, type: 'colleague' });
+                setTimeout(() => populateCommuteSelects(name), 120);
+                showToast(`Added ${name}`);
+            });
+            document.getElementById('form-commute').addEventListener('submit', async e => {
+                e.preventDefault();
+                const date = document.getElementById('com-date').value;
+                const colleagueName = ui.comCarType === 'colleague' ? document.getElementById('com-col-select').value : '';
+                const autoFare = ui.comCarType === 'colleague' ? (parseFloat(document.getElementById('com-auto-fare').value) || 0) : 0;
+                const note = document.getElementById('com-note').value.trim();
+                await addDoc(COL_COMMUTES, { date, carType: ui.comCarType, colleagueName, autoFare, note, createdAt: Date.now() });
+                if (ui.comCarType === 'colleague' && autoFare > 0 && document.getElementById('com-log-exp').checked) {
+                    const catId = document.getElementById('com-exp-cat').value;
+                    if (catId) await addDoc(COL_EXPENSES, { date, amount: autoFare, categoryId: catId, paymentMode: 'UPI', companion: 'Solo', note: `Auto fare to ${colleagueName}'s home`, createdAt: Date.now() });
+                }
+                closeModal('modal-commute');
+                showToast('Commute logged');
+            });
+            document.getElementById('commute-list').addEventListener('click', async e => {
+                const dl = e.target.closest('.btn-del-com');
+                if (dl) { await deleteDoc(doc(db, 'commutes', dl.dataset.delCom)); showToast('Trip deleted'); }
+            });
+
+            // Jenny
+            document.getElementById('btn-jenny-analyze').addEventListener('click', () => askJenny("Analyze my spending patterns, point out overspending, and give me practical steps to manage my budget better."));
+            document.querySelectorAll('.jenny-chip').forEach(b => b.addEventListener('click', () => askJenny(b.textContent)));
+            document.getElementById('jenny-form').addEventListener('submit', e => {
+                e.preventDefault();
+                const inp = document.getElementById('jenny-input');
+                const q = inp.value.trim();
+                if (q) { inp.value = ''; askJenny(q); }
+            });
+
+            // Settings: Add & Remove Categories/People
+            document.getElementById('settings-add-cat-form').addEventListener('submit', async e => {
+                e.preventDefault();
+                const inp = document.getElementById('settings-add-cat-input');
+                const name = inp.value.trim();
+                if (!name) return;
+                inp.value = '';
+                await addDoc(COL_CATEGORIES, { name });
+                showToast(`Added "${name}"`);
+            });
+            document.getElementById('settings-add-person-form').addEventListener('submit', async e => {
+                e.preventDefault();
+                const inp = document.getElementById('settings-add-person-input');
+                const name = inp.value.trim();
+                if (!name) return;
+                inp.value = '';
+                await addDoc(COL_PEOPLE, { name, type: 'companion' });
+                showToast(`Added "${name}"`);
+            });
+            document.getElementById('settings-cat-list').addEventListener('click', e => {
+                const b = e.target.closest('.btn-rm-cat');
+                if (b) {
+                    askConfirm('Remove Category?', 'Existing expenses will remain as Uncategorized.', async () => {
+                        await deleteDoc(doc(db, 'categories', b.dataset.rmCat));
+                        showToast('Category removed');
+                    });
+                }
+            });
+            document.getElementById('settings-people-list').addEventListener('click', e => {
+                const b = e.target.closest('.btn-rm-person');
+                if (b) {
+                    askConfirm('Remove Person/Group?', 'Remove this entry from your custom list?', async () => {
+                        await deleteDoc(doc(db, 'people', b.dataset.rmPerson));
+                        showToast('Removed');
+                    });
+                }
+            });
+
+            // Settings: Gemini API Key, CSV Export & CSV Import
+            document.getElementById('form-gemini-key').addEventListener('submit', async e => {
+                e.preventDefault();
+                const key = document.getElementById('input-gemini-key').value.trim();
+                await setDoc(DOC_SETTINGS_AI, { geminiApiKey: key }, { merge: true });
+                showToast('Gemini API key saved');
+            });
+
+            document.getElementById('btn-export-csv').addEventListener('click', () => {
+                if (!state.expenses.length) { showToast('No expenses to export'); return; }
+                const rows = [...state.expenses].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+                const csv = ['Date,Category,Payment Mode,Spent With,Amount,Fuel Rate,Note', ...rows.map(e => [
+                    e.date, `"${getCatName(e.categoryId)}"`, `"${e.paymentMode || 'UPI'}"`, `"${e.companion || 'Solo'}"`, e.amount, e.fuelRate || '', `"${(e.note || '').replace(/"/g, '""')}"`
+                ].join(','))].join('\n');
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+                a.download = `spendwise_${todayISO}.csv`;
+                a.click();
+                showToast(`Exported ${rows.length} expenses`);
+            });
+
+            document.getElementById('btn-import-csv').addEventListener('click', () => document.getElementById('csv-import-input').click());
+            document.getElementById('csv-import-input').addEventListener('change', async e => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const lines = (await file.text()).split(/\r?\n/).filter(Boolean);
+                let imported = 0;
+                for (let i = 1; i < lines.length; i++) {
+                    const cols = lines[i].split(',').map(s => s.replace(/^"|"$/g, '').trim());
+                    if (cols.length >= 5 && /^\d{4}-\d{2}-\d{2}$/.test(cols[0]) && !isNaN(parseFloat(cols[4]))) {
+                        let cat = state.categories.find(c => c.name.toLowerCase() === cols[1].toLowerCase());
+                        let catId = cat ? cat.id : null;
+                        if (!catId) {
+                            const ref = await addDoc(COL_CATEGORIES, { name: cols[1] || 'Imported' });
+                            catId = ref.id;
+                        }
+                        await addDoc(COL_EXPENSES, {
+                            date: cols[0],
+                            categoryId: catId,
+                            paymentMode: cols[2] || 'UPI',
+                            companion: cols[3] || 'Solo',
+                            amount: parseFloat(cols[4]),
+                            fuelRate: parseFloat(cols[5]) || 0,
+                            note: cols[6] || '',
+                            createdAt: Date.now()
+                        });
+                        imported++;
+                    }
+                }
+                e.target.value = '';
+                showToast(`Imported ${imported} expenses`);
+            });
+        }
+
+        // ==========================================
+        // 9. BOOTSTRAP
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            applyTheme(state.theme);
+            bindEvents();
+            initRealtimeSync();
+        });
+    </script>
+</body>
+</html>
