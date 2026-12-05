@@ -1103,7 +1103,6 @@
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const googleProvider = new GoogleAuthProvider();
-        googleProvider.setCustomParameters({ prompt: 'select_account' });
         const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
 
         // Primary Root Collections
@@ -1115,41 +1114,46 @@
         const COL_RECENTLY_DELETED = collection(db, 'recently_deleted');
         const DOC_SETTINGS_CONFIG = doc(db, 'settings', 'config');
 
-        // Legacy Collections (read & merged once on startup so zero historical data is lost)
+        // Legacy Collections (read & merged on startup so zero historical data is lost)
         const COL_LEGACY_CATEGORIES = collection(db, 'spendwise_categories');
         const COL_LEGACY_EXPENSES = collection(db, 'spendwise_expenses');
 
         // ==========================================
-        // 2. CONSTANTS & CATEGORY ICON HELPERS
+        // 2. CONSTANTS & APPLICATION STATE
         // ==========================================
         const TEN_DAYS_MS = 10 * 24 * 60 * 60 * 1000;
-        const nowDate = new Date();
-        const todayISO = `${nowDate.getFullYear()}-${String(nowDate.getMonth() + 1).padStart(2, '0')}-${String(nowDate.getDate()).padStart(2, '0')}`;
-        const DEFAULT_COMPANIONS = ['Solo', 'Family', 'Friends', 'Colleagues', 'Girlfriend'];
-        const CATEGORY_ICONS = ['🏷️', '⛽', '🍽️', '🛒', '☕', '🚗', '🏠', '💡', '🎬', '🛍️', '🏥', '✈️', '📱', '🎁', '📚', '🏋️', '🐾', '💇', '🛠️', '💼', '🧾', '🏦', '🎵', '🎉'];
-        const CHART_PALETTE = ['#1A4D3E', '#A8894C', '#3B7A57', '#C9A45C', '#2E5A4C', '#7A8B6F', '#8C6D32', '#5B635D'];
+        const DEFAULT_COMPANIONS = ['Solo', 'Family', 'Friends', 'Colleagues', 'Partner'];
+        const CATEGORY_ICONS = [
+            '🏷️', '⛽', '🍽️', '🛒', '🚗', '🏠', '💊', '🛍️',
+            '🎬', '✈️', '📱', '💡', '🎓', '🎁', '☕', '🏋️',
+            '📚', '🐾', '💈', '🔧', '🏥', '🧾', '🎉', '💼'
+        ];
+        const CHART_PALETTE = [
+            '#1A4D3E', '#A8894C', '#4EA87F', '#D4B475',
+            '#2F6F5B', '#8C6D32', '#5B8C78', '#C9A45C'
+        ];
+
+        function getTodayISO() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+        const todayISO = getTodayISO();
 
         function defaultIconForCategory(name) {
             const n = String(name || '').toLowerCase();
-            if (/(fuel|petrol|diesel|gas)/.test(n)) return '⛽';
-            if (/(food|dining|lunch|dinner|breakfast|meal|cafe|restaurant|snack)/.test(n)) return '🍽️';
-            if (/(grocery|groceries|supermarket|mart|veggie)/.test(n)) return '🛒';
-            if (/(coffee|tea|chai)/.test(n)) return '☕';
-            if (/(auto|cab|car|commute|travel|uber|ola|rapido|metro|bus)/.test(n)) return '🚗';
-            if (/(rent|home|house|maintenance)/.test(n)) return '🏠';
-            if (/(bill|electric|electricity|wifi|internet|broadband|utility|water)/.test(n)) return '💡';
-            if (/(movie|cinema|netflix|entertainment)/.test(n)) return '🎬';
-            if (/(shop|shopping|clothes|apparel)/.test(n)) return '🛍️';
-            if (/(medical|health|medicine|pharmacy|doctor|hospital)/.test(n)) return '🏥';
-            if (/(flight|trip|vacation|hotel)/.test(n)) return '✈️';
-            if (/(phone|mobile|recharge|sim)/.test(n)) return '📱';
-            if (/(gift|wedding|birthday)/.test(n)) return '🎁';
+            if (n.includes('fuel') || n.includes('petrol') || n.includes('diesel')) return '⛽';
+            if (n.includes('food') || n.includes('lunch') || n.includes('dinner') || n.includes('eat') || n.includes('snack')) return '🍽️';
+            if (n.includes('grocer') || n.includes('mart') || n.includes('veg')) return '🛒';
+            if (n.includes('commute') || n.includes('auto') || n.includes('cab') || n.includes('uber') || n.includes('car')) return '🚗';
+            if (n.includes('rent') || n.includes('home') || n.includes('house')) return '🏠';
+            if (n.includes('med') || n.includes('health') || n.includes('doctor') || n.includes('pharma')) return '💊';
+            if (n.includes('shop') || n.includes('cloth') || n.includes('amazon')) return '🛍️';
+            if (n.includes('movie') || n.includes('entertain')) return '🎬';
+            if (n.includes('coffee') || n.includes('tea') || n.includes('cafe')) return '☕';
+            if (n.includes('bill') || n.includes('electric') || n.includes('wifi') || n.includes('recharge')) return '💡';
             return '🏷️';
         }
 
-        // ==========================================
-        // 3. APPLICATION STATE
-        // ==========================================
         let activeUnsubscribers = [];
         let charts = { cat: null, trend: null, com: null };
 
@@ -1194,35 +1198,8 @@
             confirmFn: null
         };
 
-        let initialLoadRevealed = false;
-
-        function revealAppShell() {
-            if (initialLoadRevealed) return;
-            initialLoadRevealed = true;
-            const preloader = document.getElementById('app-preloader');
-            const authGate = document.getElementById('auth-gate');
-            const appShell = document.getElementById('app-shell');
-            preloader.classList.add('hidden');
-            authGate.classList.add('hidden');
-            authGate.classList.remove('flex');
-            appShell.classList.remove('hidden');
-            renderAll();
-        }
-
-        function revealAuthGate() {
-            initialLoadRevealed = false;
-            const preloader = document.getElementById('app-preloader');
-            const authGate = document.getElementById('auth-gate');
-            const appShell = document.getElementById('app-shell');
-            preloader.classList.add('hidden');
-            appShell.classList.add('hidden');
-            authGate.classList.remove('hidden');
-            authGate.classList.add('flex');
-            lucide.createIcons();
-        }
-
         // ==========================================
-        // 4. FORMATTING & UI HELPERS
+        // 3. UI & FORMATTING HELPERS
         // ==========================================
         function formatINR(n) {
             const num = Number(n) || 0;
@@ -1296,6 +1273,28 @@
             errBox.classList.remove('hidden');
         }
 
+        function revealAuthGate() {
+            const preloader = document.getElementById('app-preloader');
+            const authGate = document.getElementById('auth-gate');
+            const appShell = document.getElementById('app-shell');
+            preloader.classList.add('hidden');
+            appShell.classList.add('hidden');
+            authGate.classList.remove('hidden');
+            authGate.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function revealAppShell() {
+            const preloader = document.getElementById('app-preloader');
+            const authGate = document.getElementById('auth-gate');
+            const appShell = document.getElementById('app-shell');
+            preloader.classList.add('hidden');
+            authGate.classList.add('hidden');
+            authGate.classList.remove('flex');
+            appShell.classList.remove('hidden');
+            renderAll();
+        }
+
         function setCloudStatus(ok, text, errMsg = '') {
             const dot = document.getElementById('cloud-dot');
             const mobDot = document.getElementById('mob-cloud-dot');
@@ -1335,7 +1334,7 @@
         }
 
         // ==========================================
-        // 5. MERGING PRIMARY + LEGACY COLLECTIONS
+        // 4. MERGING PRIMARY + LEGACY COLLECTIONS
         // ==========================================
         function mergeCategories() {
             const seenIds = new Set();
@@ -1389,22 +1388,18 @@
         }
 
         // ==========================================
-        // 6. REAL-TIME FIRESTORE SUBSCRIPTIONS (AUTH-GATED)
+        // 5. REAL-TIME FIRESTORE SUBSCRIPTIONS
         // ==========================================
         function detachFirestoreListeners() {
             activeUnsubscribers.forEach(unsub => {
-                try {
-                    unsub();
-                } catch (e) {
-                    console.error('Unsubscribe error:', e);
-                }
+                try { unsub(); } catch (err) {}
             });
             activeUnsubscribers = [];
         }
 
         async function purgeExpiredTrash(items) {
-            const nowMs = Date.now();
-            const expired = items.filter(item => (nowMs - (Number(item.deletedAt) || 0)) >= TEN_DAYS_MS);
+            const now = Date.now();
+            const expired = items.filter(item => (now - (Number(item.deletedAt) || 0)) >= TEN_DAYS_MS);
             for (const item of expired) {
                 try {
                     await deleteDoc(doc(db, 'recently_deleted', item.id));
@@ -1416,26 +1411,36 @@
 
         function initFirestoreSync() {
             detachFirestoreListeners();
-            initialLoadRevealed = false;
-            const loadedFlags = { categories: false, expenses: false, commutes: false, settings: false };
 
-            const checkInitialReady = (key) => {
-                loadedFlags[key] = true;
-                if (loadedFlags.categories && loadedFlags.expenses && loadedFlags.commutes && loadedFlags.settings) {
+            let shellRevealed = false;
+            const ready = { categories: false, expenses: false, commutes: false, settings: false };
+            const maybeRevealShell = () => {
+                if (!shellRevealed && ready.categories && ready.expenses && ready.commutes && ready.settings) {
+                    shellRevealed = true;
+                    clearTimeout(window.__preloaderTimer);
                     revealAppShell();
+                } else if (shellRevealed) {
+                    renderAll();
                 }
             };
 
-            // 4-second safety timeout so preloader never hangs
+            // Safety timeout so workspace never stays stuck on preloader
             clearTimeout(window.__preloaderTimer);
             window.__preloaderTimer = setTimeout(() => {
-                if (auth.currentUser) revealAppShell();
+                if (!shellRevealed) {
+                    shellRevealed = true;
+                    revealAppShell();
+                }
             }, 4000);
 
             const onErr = (err) => {
                 console.error('Firestore error:', err);
-                setCloudStatus(false, 'Permission / Sync Error', err.message || 'Check Firestore rules or network');
-                if (auth.currentUser) revealAppShell();
+                setCloudStatus(false, 'Permission / Sync Error', (err && err.message) ? err.message : 'Check Firestore rules or network');
+                if (!shellRevealed) {
+                    shellRevealed = true;
+                    clearTimeout(window.__preloaderTimer);
+                    revealAppShell();
+                }
             };
 
             // One-time read of legacy collections so zero historical data is lost
@@ -1451,67 +1456,54 @@
                     state.legacyExpenses = expSnap.docs.map(d => ({ id: d.id, ...d.data() }));
                     mergeExpenses();
                 }
-                if (initialLoadRevealed) renderAll();
+                if (shellRevealed) renderAll();
             });
 
-            // Live listener: Categories
             activeUnsubscribers.push(onSnapshot(COL_CATEGORIES, (snap) => {
                 state.primaryCategories = snap.docs.map(d => ({ id: d.id, ...d.data() }));
                 mergeCategories();
                 setCloudStatus(true, 'Connected: expense-tracker-59b83');
-                checkInitialReady('categories');
-                if (initialLoadRevealed) renderAll();
+                ready.categories = true;
+                maybeRevealShell();
             }, onErr));
 
-            // Live listener: Expenses
             activeUnsubscribers.push(onSnapshot(COL_EXPENSES, (snap) => {
                 state.primaryExpenses = snap.docs.map(d => ({ id: d.id, ...d.data() }));
                 mergeExpenses();
                 setCloudStatus(true, 'Connected: expense-tracker-59b83');
-                checkInitialReady('expenses');
-                if (initialLoadRevealed) renderAll();
+                ready.expenses = true;
+                maybeRevealShell();
             }, onErr));
 
-            // Live listener: People
             activeUnsubscribers.push(onSnapshot(COL_PEOPLE, (snap) => {
                 state.people = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                if (initialLoadRevealed) {
-                    renderAll();
-                    if (!document.getElementById('modal-commute').classList.contains('hidden')) {
-                        const prevCol = document.getElementById('com-col-select').value;
-                        populateCommuteSelects(prevCol || null);
-                    }
-                }
+                if (shellRevealed) renderAll();
             }, onErr));
 
-            // Live listener: Commutes
             activeUnsubscribers.push(onSnapshot(COL_COMMUTES, (snap) => {
                 state.commutes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                checkInitialReady('commutes');
-                if (initialLoadRevealed) renderAll();
+                ready.commutes = true;
+                maybeRevealShell();
             }, onErr));
 
-            // Live listener: Lent
             activeUnsubscribers.push(onSnapshot(COL_LENT, (snap) => {
                 state.lent = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                if (initialLoadRevealed) renderAll();
+                if (shellRevealed) renderAll();
             }, onErr));
 
-            // Live listener: Recently Deleted (with 10-day auto-wipe)
             activeUnsubscribers.push(onSnapshot(COL_RECENTLY_DELETED, (snap) => {
                 const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
                 purgeExpiredTrash(items);
-                const nowMs = Date.now();
+                const now = Date.now();
                 state.recentlyDeleted = items
-                    .filter(item => (nowMs - (Number(item.deletedAt) || 0)) < TEN_DAYS_MS)
+                    .filter(item => (now - (Number(item.deletedAt) || 0)) < TEN_DAYS_MS)
                     .sort((a, b) => (Number(b.deletedAt) || 0) - (Number(a.deletedAt) || 0));
-                if (initialLoadRevealed) {
+                if (shellRevealed) {
                     renderSettings();
                     lucide.createIcons();
                 }
             }, onErr));
 
-            // Live listener: Settings/Config (theme + Gemini API key)
             activeUnsubscribers.push(onSnapshot(DOC_SETTINGS_CONFIG, (snap) => {
                 if (snap.exists()) {
                     const data = snap.data();
@@ -1525,212 +1517,14 @@
                     }
                 }
                 document.getElementById('jenny-key-banner').classList.toggle('hidden', !!state.geminiApiKey);
-                checkInitialReady('settings');
+                ready.settings = true;
+                maybeRevealShell();
             }, onErr));
         }
-        function getCommutePoolPaid(c) {
-            if (Array.isArray(c.riders) && c.riders.length > 0) {
-                return c.riders.reduce((s, r) => s + (r.mustPay && !r.notPaid ? (Number(r.amountPaid) || 0) : 0), 0);
-            }
-            return Number(c.poolAmount) || 0;
-        }
 
-        function getAllBacklogItems() {
-            const items = [];
-            state.commutes.forEach(c => {
-                if (!Array.isArray(c.riders)) return;
-                c.riders.forEach((r, idx) => {
-                    if (r.mustPay && r.notPaid) {
-                        const isReturn = (r.direction || 'going') === 'return';
-                        const legFrom = isReturn ? (c.returnFrom || c.to || '') : (c.from || '');
-                        const legTo = isReturn ? (c.returnTo || c.from || '') : (c.to || '');
-                        items.push({
-                            commuteId: c.id,
-                            riderIndex: idx,
-                            date: c.date || '',
-                            from: legFrom,
-                            to: legTo,
-                            name: r.name || 'Colleague',
-                            direction: r.direction || 'going',
-                            dueAmount: Number(r.dueAmount) || 0
-                        });
-                    }
-                });
-            });
-            return items.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-        }
-
-        function renderCommute() {
-            const list = state.commutes.filter(c => {
-                if (ui.comPeriod === 'monthly') return (c.date || '').startsWith(todayISO.slice(0, 7));
-                if (ui.comPeriod === 'yearly') return (c.date || '').startsWith(todayISO.slice(0, 4));
-                return true;
-            }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-
-            const mine = list.filter(c => c.carType === 'mine').length;
-            const col = list.filter(c => c.carType === 'colleague').length;
-            const auto = list.reduce((s, c) => s + (Number(c.autoFare) || 0), 0);
-            const poolReceived = list
-                .filter(c => c.carType === 'mine')
-                .reduce((s, c) => s + getCommutePoolPaid(c), 0);
-            const netBalance = poolReceived - auto;
-
-            const backlogItems = getAllBacklogItems();
-            const backlogDueTotal = backlogItems.reduce((s, item) => s + (Number(item.dueAmount) || 0), 0);
-
-            document.getElementById('com-total').textContent = list.length;
-            document.getElementById('com-mine').textContent = mine;
-            document.getElementById('com-col').textContent = col;
-            document.getElementById('com-auto-sub').textContent = `Auto: ${formatINR(auto)}`;
-            document.getElementById('com-pool').textContent = formatINR(poolReceived);
-            const netEl = document.getElementById('com-net');
-            netEl.textContent = `Net: ${netBalance >= 0 ? '+' : '-'}${formatINR(Math.abs(netBalance))}`;
-            netEl.className = netBalance >= 0
-                ? 'num-tabular text-xs font-semibold text-pine dark:text-sage mt-1'
-                : 'num-tabular text-xs font-semibold text-bronze dark:text-ochre mt-1';
-            document.getElementById('com-backlog-count').textContent = backlogItems.length;
-            document.getElementById('com-backlog-amt').textContent = backlogDueTotal > 0 ? `Due: ${formatINR(backlogDueTotal)}` : 'Unpaid rides';
-
-            // Backlog Badge & List
-            const blBadge = document.getElementById('backlog-badge');
-            if (backlogItems.length > 0) {
-                blBadge.textContent = `${backlogItems.length} pending`;
-                blBadge.classList.remove('hidden');
-            } else {
-                blBadge.classList.add('hidden');
-            }
-
-            const blContainer = document.getElementById('commute-backlog-list');
-            blContainer.innerHTML = backlogItems.length ? backlogItems.map(item => {
-                const routeText = (item.from || item.to) ? `${esc(item.from || '?')} → ${esc(item.to || '?')}` : 'Route not set';
-                const dirLabel = item.direction === 'return' ? 'Return' : 'Going';
-                return `
-                    <div class="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-chalk/40 dark:bg-graphiteelev/30">
-                        <div class="space-y-1">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="text-sm font-bold">${esc(item.name)}</span>
-                                <span class="px-2 py-0.5 rounded-md bg-brass/15 dark:bg-gold/15 text-brass dark:text-gold text-[11px] font-bold">${dirLabel}</span>
-                                <span class="text-xs font-medium text-olivemuted dark:text-stonemuted">${formatDate(item.date)}</span>
-                                ${item.dueAmount > 0 ? `<span class="num-tabular px-2 py-0.5 rounded-md bg-bronze/15 dark:bg-ochre/15 text-bronze dark:text-ochre text-xs font-bold">Due: ${formatINR(item.dueAmount)}</span>` : ''}
-                            </div>
-                            <p class="text-xs text-olivemuted dark:text-stonemuted">${routeText}</p>
-                        </div>
-                        <button type="button" data-mp-com="${item.commuteId}" data-mp-idx="${item.riderIndex}"
-                            class="btn-mark-paid btn-tactile shrink-0 px-3.5 py-1.5 rounded-lg bg-pine hover:bg-pinehover dark:bg-sage dark:hover:bg-sagehover text-white dark:text-obsidian text-xs font-bold">
-                            Mark Paid
-                        </button>
-                    </div>
-                `;
-            }).join('') : `<div class="p-6 text-center text-xs text-olivemuted dark:text-stonemuted">All pool payments are settled — no pending backlog!</div>`;
-
-            const drivers = { 'My Car': { trips: mine, auto: 0, pool: poolReceived } };
-            list.filter(c => c.carType === 'colleague').forEach(c => {
-                const name = c.colleagueName || 'Colleague';
-                if (!drivers[name]) drivers[name] = { trips: 0, auto: 0, pool: 0 };
-                drivers[name].trips++;
-                drivers[name].auto += Number(c.autoFare) || 0;
-            });
-
-            document.getElementById('commute-scorecard').innerHTML = Object.entries(drivers).map(([name, info]) => {
-                const avgPool = info.trips > 0 ? info.pool / info.trips : 0;
-                const detailHtml = name === 'My Car'
-                    ? (info.pool > 0
-                        ? `<p class="num-tabular text-xs font-semibold text-pine dark:text-sage">Pool Received: ${formatINR(info.pool)} · Avg ${formatINR(avgPool)}/trip</p>`
-                        : '')
-                    : (info.auto > 0
-                        ? `<p class="num-tabular text-xs text-olivemuted dark:text-stonemuted">Auto Fare: ${formatINR(info.auto)}</p>`
-                        : '');
-                return `
-                    <div class="flex items-center justify-between p-3 rounded-xl bg-chalk dark:bg-graphiteelev hairline">
-                        <div>
-                            <p class="text-sm font-bold">${name === 'My Car' ? 'My Car' : `${esc(name)}'s Car`}</p>
-                            ${detailHtml}
-                        </div>
-                        <span class="num-tabular px-3 py-1 rounded-lg bg-white dark:bg-graphite hairline text-xs font-bold">${info.trips} trips</span>
-                    </div>
-                `;
-            }).join('');
-
-            const isDark = document.documentElement.classList.contains('dark');
-            const txtColor = isDark ? '#919A93' : '#5B635D';
-            if (charts.com) charts.com.destroy();
-            charts.com = new Chart(document.getElementById('chart-commute'), {
-                type: 'bar',
-                data: {
-                    labels: Object.keys(drivers),
-                    datasets: [{
-                        data: Object.values(drivers).map(d => d.trips),
-                        backgroundColor: Object.keys(drivers).map(k => k === 'My Car' ? (isDark ? '#4EA87F' : '#1A4D3E') : (isDark ? '#D4B475' : '#A8894C')),
-                        borderRadius: 6
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: { x: { ticks: { color: txtColor } }, y: { beginAtZero: true, ticks: { stepSize: 1, color: txtColor } } }
-                }
-            });
-
-            const hist = document.getElementById('commute-list');
-            hist.innerHTML = list.length ? list.map(c => {
-                const tripPool = getCommutePoolPaid(c);
-                const retFrom = c.returnFrom || c.to || '';
-                const retTo = c.returnTo || c.from || '';
-                const routeBadge = (c.from || c.to)
-                    ? `<span class="text-xs font-semibold text-charcoal dark:text-offwhite">Going: ${esc(c.from || '?')} → ${esc(c.to || '?')}</span>`
-                    : '';
-                const returnRouteBadge = (retFrom || retTo)
-                    ? `<span class="text-xs font-medium text-olivemuted dark:text-stonemuted">· Return: ${esc(retFrom || '?')} → ${esc(retTo || '?')}</span>`
-                    : '';
-
-                const renderRiderBadges = (dir, label) => {
-                    const riders = Array.isArray(c.riders) ? c.riders.filter(r => (r.direction || 'going') === dir) : [];
-                    if (!riders.length) return '';
-                    return `
-                        <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
-                            <span class="text-[11px] font-bold uppercase text-olivemuted dark:text-stonemuted">${label}:</span>
-                            ${riders.map(r => {
-                                let statusBadge = '';
-                                if (r.mustPay) {
-                                    statusBadge = r.notPaid
-                                        ? `<span class="ml-1 text-bronze dark:text-ochre font-bold">(Backlog${Number(r.dueAmount) > 0 ? ` ${formatINR(r.dueAmount)}` : ''})</span>`
-                                        : `<span class="ml-1 text-pine dark:text-sage font-bold">(+${formatINR(r.amountPaid)})</span>`;
-                                }
-                                return `<span class="px-2 py-0.5 rounded-md hairline bg-chalk dark:bg-obsidian text-[11px] font-semibold">${esc(r.name)}${statusBadge}</span>`;
-                            }).join('')}
-                        </div>
-                    `;
-                };
-
-                return `
-                    <div class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold ${c.carType === 'mine' ? 'bg-pine/10 dark:bg-sage/15 text-pine dark:text-sage' : 'bg-brass/15 dark:bg-gold/15 text-brass dark:text-gold'}">
-                                    ${c.carType === 'mine' ? 'My Car' : `${esc(c.colleagueName)}'s Car`}
-                                </span>
-                                <span class="text-xs font-medium text-olivemuted dark:text-stonemuted">${formatDate(c.date)}</span>
-                                ${routeBadge}
-                                ${returnRouteBadge}
-                            </div>
-                            ${renderRiderBadges('going', 'Going')}
-                            ${renderRiderBadges('return', 'Return')}
-                            ${c.note ? `<p class="text-sm mt-1 text-olivemuted dark:text-stonemuted">${esc(c.note)}</p>` : ''}
-                        </div>
-                        <div class="flex items-center gap-3">
-                            ${(c.carType === 'mine' && tripPool > 0) ? `<span class="num-tabular px-2.5 py-0.5 rounded-md bg-pine/10 dark:bg-sage/15 text-pine dark:text-sage text-xs font-bold">Pool: +${formatINR(tripPool)}</span>` : ''}
-                            ${Number(c.autoFare) > 0 ? `<span class="num-tabular text-xs font-bold">Auto: ${formatINR(c.autoFare)}</span>` : ''}
-                            <div class="flex gap-1.5">
-                                <button type="button" data-edit-com="${c.id}" class="btn-edit-com btn-tactile px-2.5 py-1 rounded-lg hairline text-xs font-bold hover:border-pine dark:hover:border-sage">Edit</button>
-                                <button type="button" data-del-com="${c.id}" class="btn-del-com btn-tactile px-2.5 py-1 rounded-lg hairline text-bronze dark:text-ochre text-xs font-bold hover:border-bronze dark:hover:border-ochre">Delete</button>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }).join('') : `<div class="p-8 text-center text-sm text-olivemuted dark:text-stonemuted">No commute trips logged for this period.</div>`;
-        }
-
+        // ==========================================
+        // 6. DATA QUERIES & COMMUTE CALCULATIONS
+        // ==========================================
         function getCat(id) {
             const found = state.categories.find(c => c.id === id);
             if (found) return found;
@@ -1771,8 +1565,38 @@
             }).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
         }
 
+        function getCommutePoolPaid(c) {
+            if (Array.isArray(c.riders) && c.riders.length > 0) {
+                return c.riders.reduce((s, r) => s + (r.mustPay && !r.notPaid ? (Number(r.amountPaid) || 0) : 0), 0);
+            }
+            return Number(c.poolAmount) || 0;
+        }
+
+        function getAllBacklogItems() {
+            const items = [];
+            state.commutes.forEach(c => {
+                if (c.carType !== 'mine' || !Array.isArray(c.riders)) return;
+                c.riders.forEach((r, idx) => {
+                    if (r.mustPay && r.notPaid) {
+                        const isReturn = (r.direction || 'going') === 'return';
+                        items.push({
+                            commuteId: c.id,
+                            riderIdx: idx,
+                            date: c.date || '',
+                            name: r.name || 'Colleague',
+                            direction: isReturn ? 'return' : 'going',
+                            from: isReturn ? (c.returnFrom || c.to || '') : (c.from || ''),
+                            to: isReturn ? (c.returnTo || c.from || '') : (c.to || ''),
+                            dueAmount: Number(r.dueAmount) || 0
+                        });
+                    }
+                });
+            });
+            return items.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        }
+
         // ==========================================
-        // 8. RENDERING
+        // 7. RENDERING ENGINE
         // ==========================================
         function renderNavigation() {
             document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -1814,25 +1638,13 @@
             next.classList.remove('hidden');
 
             const years = new Set([todayISO.slice(0, 4), ui.selectedYear]);
-            state.expenses.forEach(e => {
-                if (e.date) years.add(e.date.slice(0, 4));
-            });
+            state.expenses.forEach(e => { if (e.date) years.add(e.date.slice(0, 4)); });
             pY.innerHTML = Array.from(years).sort().reverse().map(y => `<option value="${y}">${y}</option>`).join('');
 
-            if (ui.viewMode === 'daily') {
-                pD.classList.remove('hidden');
-                pD.value = ui.selectedDate;
-            } else if (ui.viewMode === 'monthly') {
-                pM.classList.remove('hidden');
-                pM.value = ui.selectedMonth;
-            } else if (ui.viewMode === 'yearly') {
-                pY.classList.remove('hidden');
-                pY.value = ui.selectedYear;
-            } else {
-                pA.classList.remove('hidden');
-                prev.classList.add('hidden');
-                next.classList.add('hidden');
-            }
+            if (ui.viewMode === 'daily') { pD.classList.remove('hidden'); pD.value = ui.selectedDate; }
+            else if (ui.viewMode === 'monthly') { pM.classList.remove('hidden'); pM.value = ui.selectedMonth; }
+            else if (ui.viewMode === 'yearly') { pY.classList.remove('hidden'); pY.value = ui.selectedYear; }
+            else { pA.classList.remove('hidden'); prev.classList.add('hidden'); next.classList.add('hidden'); }
 
             document.querySelectorAll('.period-btn').forEach(b => {
                 const active = b.dataset.view === ui.viewMode;
@@ -1854,7 +1666,6 @@
                 : ui.viewMode === 'yearly' ? `Year ${ui.selectedYear}` : 'All Time';
             document.getElementById('kpi-period').textContent = pText;
 
-            // Top Category
             const catTotals = {};
             periodList.forEach(e => {
                 const cat = getCat(e.categoryId);
@@ -1865,11 +1676,9 @@
             document.getElementById('kpi-top-cat').textContent = sortedCats.length ? sortedCats[0][0] : '—';
             document.getElementById('kpi-top-cat-amt').textContent = sortedCats.length ? formatINR(sortedCats[0][1]) : 'No data yet';
 
-            // Daily Average
             const uniqueDays = new Set(periodList.map(e => e.date)).size;
             document.getElementById('kpi-avg').textContent = formatINR(uniqueDays ? total / uniqueDays : 0);
 
-            // Charts
             const isDark = document.documentElement.classList.contains('dark');
             const txtColor = isDark ? '#919A93' : '#5B635D';
             const gridColor = isDark ? '#252C27' : '#E3E6DF';
@@ -1896,9 +1705,7 @@
                 }
             });
 
-            // Trend Chart
-            let tLabels = [];
-            let tVals = [];
+            let tLabels = [], tVals = [];
             document.getElementById('chart-trend-sub').textContent = pText;
             if (ui.viewMode === 'monthly') {
                 const [y, m] = ui.selectedMonth.split('-').map(Number);
@@ -1913,13 +1720,10 @@
                 tVals = Object.values(map);
             } else {
                 const byDate = {};
-                periodList.forEach(e => {
-                    byDate[e.date] = (byDate[e.date] || 0) + (Number(e.amount) || 0);
-                });
+                periodList.forEach(e => { byDate[e.date] = (byDate[e.date] || 0) + (Number(e.amount) || 0); });
                 tLabels = Object.keys(byDate).sort().slice(-14);
                 tVals = tLabels.map(d => byDate[d]);
             }
-
             if (charts.trend) charts.trend.destroy();
             charts.trend = new Chart(document.getElementById('chart-trend'), {
                 type: 'bar',
@@ -2013,8 +1817,7 @@
         }
 
         function renderLent() {
-            let totalLent = 0;
-            let totalRepaid = 0;
+            let totalLent = 0, totalRepaid = 0;
             state.lent.forEach(l => {
                 totalLent += Number(l.amount) || 0;
                 totalRepaid += (l.repayments || []).reduce((s, r) => s + (Number(r.amount) || 0), 0);
@@ -2083,6 +1886,169 @@
             }).join('');
         }
 
+        function renderCommute() {
+            const list = state.commutes.filter(c => {
+                if (ui.comPeriod === 'monthly') return (c.date || '').startsWith(todayISO.slice(0, 7));
+                if (ui.comPeriod === 'yearly') return (c.date || '').startsWith(todayISO.slice(0, 4));
+                return true;
+            }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+            const mineList = list.filter(c => c.carType === 'mine');
+            const mine = mineList.length;
+            const col = list.filter(c => c.carType === 'colleague').length;
+            const auto = list.reduce((s, c) => s + (Number(c.autoFare) || 0), 0);
+            const poolReceived = mineList.reduce((s, c) => s + getCommutePoolPaid(c), 0);
+            const net = poolReceived - auto;
+
+            const backlog = getAllBacklogItems();
+            const backlogAmt = backlog.reduce((s, b) => s + (Number(b.dueAmount) || 0), 0);
+
+            document.getElementById('com-total').textContent = list.length;
+            document.getElementById('com-mine').textContent = mine;
+            document.getElementById('com-col').textContent = col;
+            document.getElementById('com-auto-sub').textContent = `Auto: ${formatINR(auto)}`;
+            document.getElementById('com-pool').textContent = formatINR(poolReceived);
+            document.getElementById('com-net').textContent = `Net: ${net >= 0 ? '+' : '-'}${formatINR(Math.abs(net))}`;
+            document.getElementById('com-backlog-count').textContent = backlog.length;
+            document.getElementById('com-backlog-amt').textContent = backlogAmt > 0 ? `Due: ${formatINR(backlogAmt)}` : `${backlog.length} unpaid`;
+
+            // Driver Scorecard
+            const drivers = { 'My Car': { trips: mine, auto: 0, pool: poolReceived } };
+            list.filter(c => c.carType === 'colleague').forEach(c => {
+                const name = c.colleagueName || 'Colleague';
+                if (!drivers[name]) drivers[name] = { trips: 0, auto: 0, pool: 0 };
+                drivers[name].trips++;
+                drivers[name].auto += Number(c.autoFare) || 0;
+            });
+
+            document.getElementById('commute-scorecard').innerHTML = Object.entries(drivers).map(([name, info]) => {
+                const avgPool = info.trips > 0 ? info.pool / info.trips : 0;
+                const subLine = name === 'My Car'
+                    ? (info.pool > 0 ? `<p class="num-tabular text-xs font-semibold text-pine dark:text-sage">Pool Received: +${formatINR(info.pool)} (Avg ${formatINR(avgPool)}/trip)</p>` : '')
+                    : (info.auto > 0 ? `<p class="num-tabular text-xs text-olivemuted dark:text-stonemuted">Auto Fare: ${formatINR(info.auto)}</p>` : '');
+                return `
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-chalk dark:bg-graphiteelev hairline">
+                        <div>
+                            <p class="text-sm font-bold">${name === 'My Car' ? 'My Car' : `${esc(name)}'s Car`}</p>
+                            ${subLine}
+                        </div>
+                        <span class="num-tabular px-3 py-1 rounded-lg bg-white dark:bg-graphite hairline text-xs font-bold">${info.trips} ${info.trips === 1 ? 'trip' : 'trips'}</span>
+                    </div>
+                `;
+            }).join('');
+
+            const isDark = document.documentElement.classList.contains('dark');
+            const txtColor = isDark ? '#919A93' : '#5B635D';
+            if (charts.com) charts.com.destroy();
+            charts.com = new Chart(document.getElementById('chart-commute'), {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(drivers),
+                    datasets: [{
+                        data: Object.values(drivers).map(d => d.trips),
+                        backgroundColor: Object.keys(drivers).map(k => k === 'My Car' ? (isDark ? '#4EA87F' : '#1A4D3E') : (isDark ? '#D4B475' : '#A8894C')),
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { x: { ticks: { color: txtColor } }, y: { beginAtZero: true, ticks: { stepSize: 1, color: txtColor } } }
+                }
+            });
+
+            // Pool Backlog List
+            const badge = document.getElementById('backlog-badge');
+            if (backlog.length > 0) {
+                badge.textContent = `${backlog.length} pending`;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            const backlogEl = document.getElementById('commute-backlog-list');
+            backlogEl.innerHTML = backlog.length ? backlog.map(b => {
+                const routeText = (b.from || b.to) ? `${esc(b.from || '?')} → ${esc(b.to || '?')}` : 'Route not set';
+                return `
+                    <div class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                        <div class="space-y-0.5">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-sm font-bold">${esc(b.name)}</span>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${b.direction === 'return' ? 'bg-brass/15 dark:bg-gold/15 text-brass dark:text-gold' : 'bg-pine/10 dark:bg-sage/15 text-pine dark:text-sage'}">${b.direction === 'return' ? 'Return' : 'Going'}</span>
+                                ${b.dueAmount > 0 ? `<span class="num-tabular px-2 py-0.5 rounded bg-bronze/15 dark:bg-ochre/15 text-bronze dark:text-ochre text-xs font-bold">Due: ${formatINR(b.dueAmount)}</span>` : `<span class="px-2 py-0.5 rounded bg-bronze/15 dark:bg-ochre/15 text-bronze dark:text-ochre text-xs font-bold">Unpaid</span>`}
+                            </div>
+                            <p class="text-xs text-olivemuted dark:text-stonemuted">${formatDate(b.date)} · ${routeText}</p>
+                        </div>
+                        <button type="button" data-mp-com="${b.commuteId}" data-mp-idx="${b.riderIdx}"
+                            class="btn-mark-paid btn-tactile px-3.5 py-1.5 rounded-lg bg-pine hover:bg-pinehover dark:bg-sage dark:hover:bg-sagehover text-white dark:text-obsidian text-xs font-bold">
+                            Mark Paid
+                        </button>
+                    </div>
+                `;
+            }).join('') : `<div class="p-6 text-center text-xs text-olivemuted dark:text-stonemuted">All clear — no pending pool payments in backlog.</div>`;
+
+            // Commute History
+            const hist = document.getElementById('commute-list');
+            hist.innerHTML = list.length ? list.map(c => {
+                const paidTotal = c.carType === 'mine' ? getCommutePoolPaid(c) : 0;
+                const goingFrom = c.from || '';
+                const goingTo = c.to || '';
+                const retFrom = c.returnFrom || goingTo;
+                const retTo = c.returnTo || goingFrom;
+
+                const routeHtml = (goingFrom || goingTo) ? `
+                    <div class="flex flex-wrap items-center gap-2 text-xs text-olivemuted dark:text-stonemuted mt-1">
+                        <span>Going: <strong class="text-charcoal dark:text-offwhite">${esc(goingFrom || '?')} → ${esc(goingTo || '?')}</strong></span>
+                        <span>·</span>
+                        <span>Return: <strong class="text-charcoal dark:text-offwhite">${esc(retFrom || '?')} → ${esc(retTo || '?')}</strong></span>
+                    </div>
+                ` : '';
+
+                const ridersHtml = (Array.isArray(c.riders) && c.riders.length) ? `
+                    <div class="flex flex-wrap gap-1.5 mt-2">
+                        ${c.riders.map(r => {
+                            const dirLabel = r.direction === 'return' ? 'Ret' : 'Go';
+                            let statusTxt = 'Free';
+                            let cls = 'bg-chalk dark:bg-obsidian text-olivemuted dark:text-stonemuted';
+                            if (r.mustPay && r.notPaid) {
+                                statusTxt = r.dueAmount > 0 ? `Backlog ₹${r.dueAmount}` : 'Backlog';
+                                cls = 'bg-bronze/15 dark:bg-ochre/15 text-bronze dark:text-ochre';
+                            } else if (r.mustPay && Number(r.amountPaid) > 0) {
+                                statusTxt = `+${formatINR(r.amountPaid)}`;
+                                cls = 'bg-pine/10 dark:bg-sage/15 text-pine dark:text-sage';
+                            }
+                            return `<span class="px-2 py-0.5 rounded-md hairline text-[11px] font-bold ${cls}">${esc(r.name)} (${dirLabel}: ${statusTxt})</span>`;
+                        }).join('')}
+                    </div>
+                ` : '';
+
+                return `
+                    <div class="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold ${c.carType === 'mine' ? 'bg-pine/10 dark:bg-sage/15 text-pine dark:text-sage' : 'bg-brass/15 dark:bg-gold/15 text-brass dark:text-gold'}">
+                                    ${c.carType === 'mine' ? 'My Car' : `${esc(c.colleagueName || 'Colleague')}'s Car`}
+                                </span>
+                                <span class="text-xs font-medium text-olivemuted dark:text-stonemuted">${formatDate(c.date)}</span>
+                            </div>
+                            ${routeHtml}
+                            ${ridersHtml}
+                            ${c.note ? `<p class="text-xs text-olivemuted dark:text-stonemuted mt-1.5">${esc(c.note)}</p>` : ''}
+                        </div>
+                        <div class="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
+                            ${paidTotal > 0 ? `<span class="num-tabular px-2.5 py-1 rounded-lg bg-pine/10 dark:bg-sage/15 text-pine dark:text-sage text-xs font-bold">Pool: +${formatINR(paidTotal)}</span>` : ''}
+                            ${Number(c.autoFare) > 0 ? `<span class="num-tabular px-2.5 py-1 rounded-lg bg-brass/15 dark:bg-gold/15 text-brass dark:text-gold text-xs font-bold">Auto: ${formatINR(c.autoFare)}</span>` : ''}
+                            <div class="flex gap-1.5">
+                                <button type="button" data-edit-com="${c.id}" class="btn-edit-com btn-tactile px-2.5 py-1 rounded-lg hairline text-xs font-bold hover:border-pine dark:hover:border-sage">Edit</button>
+                                <button type="button" data-del-com="${c.id}" class="btn-del-com btn-tactile px-2.5 py-1 rounded-lg hairline text-bronze dark:text-ochre text-xs font-bold hover:border-bronze dark:hover:border-ochre">Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('') : `<div class="p-8 text-center text-sm text-olivemuted dark:text-stonemuted">No commute trips logged for this period.</div>`;
+        }
+
         function renderSettings() {
             document.getElementById('settings-cat-count').textContent = state.categories.length;
             const catList = document.getElementById('settings-cat-list');
@@ -2108,7 +2074,6 @@
                 </div>
             `).join('') : `<div class="p-4 text-xs text-olivemuted dark:text-stonemuted text-center">No custom people added yet.</div>`;
 
-            // Recently Deleted Trash Bin
             document.querySelectorAll('.trash-tab-btn').forEach(btn => {
                 const active = btn.dataset.trashTab === ui.trashTab;
                 btn.className = active
@@ -2123,9 +2088,9 @@
             if (!filteredTrash.length) {
                 trashContainer.innerHTML = `<div class="p-5 text-xs text-olivemuted dark:text-stonemuted text-center">No recently deleted items.</div>`;
             } else {
-                const nowMs = Date.now();
+                const now = Date.now();
                 trashContainer.innerHTML = filteredTrash.map(item => {
-                    const remainingMs = Math.max(0, TEN_DAYS_MS - (nowMs - (Number(item.deletedAt) || nowMs)));
+                    const remainingMs = Math.max(0, TEN_DAYS_MS - (now - (Number(item.deletedAt) || now)));
                     const daysLeft = Math.max(1, Math.ceil(remainingMs / (24 * 60 * 60 * 1000)));
                     const d = item.data || {};
                     let titleHtml = '';
@@ -2170,7 +2135,7 @@
         }
 
         // ==========================================
-        // 9. JENNY — AI ADVISOR (GEMINI 2.5 FLASH)
+        // 9. JENNY — AI ADVISOR (GEMINI 3.5 FLASH LITE)
         // ==========================================
         function buildJennyContext() {
             const catTotals = {};
@@ -2250,7 +2215,7 @@
             box.scrollTop = box.scrollHeight;
 
             const systemPrompt = "You are Jenny, a warm, concise, elder-friendly Indian personal finance advisor inside SpendWise. Use Indian Rupees (₹). Highlight overspending gently and give clear, actionable steps.";
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`;
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`;
 
             let reply = "I couldn't reach Gemini right now. Please verify your API key in Settings and try again.";
             try {
