@@ -122,6 +122,33 @@
 </head>
 <body class="bg-chalk dark:bg-obsidian text-charcoal dark:text-offwhite antialiased min-h-screen transition-colors duration-200 pb-20 lg:pb-0">
 
+    <!-- ==================== LUXURY GOOGLE SIGN-IN GATE ==================== -->
+    <div id="auth-gate" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-chalk dark:bg-obsidian transition-colors duration-200">
+        <div class="modal-panel bg-white dark:bg-graphite rounded-3xl hairline shadow-2xl w-full max-w-md p-8 text-center space-y-6">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-pine dark:bg-sage text-white dark:text-obsidian flex items-center justify-center shadow-md">
+                <i data-lucide="wallet" class="w-8 h-8"></i>
+            </div>
+            <div class="space-y-2">
+                <h1 class="text-3xl font-extrabold tracking-tight">SpendWise</h1>
+                <p class="text-sm text-olivemuted dark:text-stonemuted leading-relaxed">
+                    Private personal finance & commute tracker synced securely to your Google Cloud database.
+                </p>
+            </div>
+            <div id="auth-error-box" class="hidden p-3.5 rounded-xl bg-bronze/10 dark:bg-ochre/15 border border-bronze/30 dark:border-ochre/30 text-xs font-semibold text-bronze dark:text-ochre text-left"></div>
+            <button id="btn-google-signin" type="button"
+                class="btn-tactile w-full inline-flex items-center justify-center gap-3 px-6 py-3.5 rounded-xl bg-pine hover:bg-pinehover dark:bg-sage dark:hover:bg-sagehover text-white dark:text-obsidian text-base font-bold shadow-md">
+                <i data-lucide="log-in" class="w-5 h-5"></i>
+                <span>Sign in with Google</span>
+            </button>
+            <p class="text-xs text-olivemuted dark:text-stonemuted">
+                Project: <span class="font-mono font-bold">expense-tracker-59b83</span>
+            </p>
+        </div>
+    </div>
+
+    <!-- ==================== AUTHENTICATED APP SHELL ==================== -->
+    <div id="app-shell" class="hidden">
+
     <!-- ==================== MOBILE TOP HEADER ==================== -->
     <header class="lg:hidden sticky top-0 z-40 bg-white/95 dark:bg-graphite/95 backdrop-blur-md border-b border-stoneborder dark:border-darkborder px-4 py-3 flex items-center justify-between">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -199,6 +226,18 @@
 
             <!-- Bottom Status & Theme -->
             <div class="space-y-2.5 pt-4 border-t border-stoneborder dark:border-darkborder">
+                <!-- Signed-in User Profile + Sign Out -->
+                <div class="px-3 py-2.5 rounded-xl bg-chalk dark:bg-graphiteelev hairline flex items-center justify-between gap-2">
+                    <div class="min-w-0 sidebar-label">
+                        <p id="user-display-name" class="text-xs font-bold truncate">Signed In</p>
+                        <p id="user-display-email" class="text-[11px] text-olivemuted dark:text-stonemuted truncate"></p>
+                    </div>
+                    <button id="btn-signout" type="button" title="Sign Out"
+                        class="btn-tactile p-1.5 rounded-lg text-bronze dark:text-ochre hover:bg-bronze/10 dark:hover:bg-ochre/15 shrink-0">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
                 <div class="px-3 py-2.5 rounded-xl bg-chalk dark:bg-graphiteelev hairline">
                     <div class="flex items-center gap-2 text-xs font-semibold">
                         <span id="cloud-dot" class="w-2.5 h-2.5 rounded-full bg-brass dark:bg-gold animate-pulse shrink-0"></span>
@@ -564,6 +603,29 @@
                     </div>
                 </div>
 
+                <!-- RECENTLY DELETED (10-DAY AUTO-WIPE TRASH BIN) -->
+                <div class="bg-white dark:bg-graphite rounded-2xl hairline p-6 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-lg font-extrabold">Recently Deleted</h3>
+                            <p class="text-sm text-olivemuted dark:text-stonemuted mt-0.5">Deleted transactions and categories stay here for 10 days before automatic permanent wipe.</p>
+                        </div>
+                        <button id="btn-empty-trash" type="button"
+                            class="btn-tactile shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl hairline text-bronze dark:text-ochre hover:border-bronze dark:hover:border-ochre text-xs font-bold">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            <span>Empty Trash</span>
+                        </button>
+                    </div>
+
+                    <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-chalk dark:bg-obsidian hairline">
+                        <button type="button" data-trash-tab="all" class="trash-tab-btn btn-tactile px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-graphiteelev text-pine dark:text-sage shadow-xs">All</button>
+                        <button type="button" data-trash-tab="expense" class="trash-tab-btn btn-tactile px-3.5 py-1.5 rounded-lg text-xs font-bold text-olivemuted dark:text-stonemuted">Transactions</button>
+                        <button type="button" data-trash-tab="category" class="trash-tab-btn btn-tactile px-3.5 py-1.5 rounded-lg text-xs font-bold text-olivemuted dark:text-stonemuted">Categories</button>
+                    </div>
+
+                    <div id="recently-deleted-list" class="divide-y divide-stoneborder dark:divide-darkborder rounded-xl hairline overflow-hidden"></div>
+                </div>
+
                 <!-- Jenny's Gemini API Key -->
                 <div class="bg-white dark:bg-graphite rounded-2xl hairline p-6 space-y-4">
                     <div>
@@ -602,7 +664,10 @@
                             <h3 class="text-base font-bold">Cloud Firestore</h3>
                             <p class="text-xs text-olivemuted dark:text-stonemuted mt-0.5">Project: <span class="font-mono font-bold text-charcoal dark:text-offwhite">expense-tracker-59b83</span></p>
                         </div>
-                        <span id="settings-sync-badge" class="px-3 py-1 rounded-full bg-brass/15 dark:bg-gold/15 text-brass dark:text-gold text-xs font-bold">Connecting...</span>
+                        <div class="flex items-center gap-2">
+                            <span id="settings-sync-badge" class="px-3 py-1 rounded-full bg-brass/15 dark:bg-gold/15 text-brass dark:text-gold text-xs font-bold">Connecting...</span>
+                            <button id="btn-settings-signout" type="button" class="btn-tactile lg:hidden px-3 py-1 rounded-full hairline text-bronze dark:text-ochre text-xs font-bold">Sign Out</button>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -870,9 +935,18 @@
         <span id="toast-text">Saved</span>
     </div>
 
+    </div> <!-- End #app-shell -->
+
     <!-- ==================== APPLICATION SCRIPT ==================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+        import {
+            getAuth,
+            GoogleAuthProvider,
+            signInWithPopup,
+            signOut,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
         import {
             initializeFirestore,
             collection,
@@ -898,8 +972,9 @@
             measurementId: "G-6GGBL2CTQ0"
         };
 
-        // Direct initialization with long-polling auto-detection (no Auth hang)
         const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const googleProvider = new GoogleAuthProvider();
         const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
 
         // Primary Root Collections
@@ -908,24 +983,15 @@
         const COL_PEOPLE = collection(db, 'people');
         const COL_COMMUTES = collection(db, 'commutes');
         const COL_LENT = collection(db, 'lent');
+        const COL_RECENTLY_DELETED = collection(db, 'recently_deleted');
         const DOC_SETTINGS_CONFIG = doc(db, 'settings', 'config');
 
         // Legacy Collections (read & merged on startup so zero historical data is lost)
         const COL_LEGACY_CATEGORIES = collection(db, 'spendwise_categories');
         const COL_LEGACY_EXPENSES = collection(db, 'spendwise_expenses');
 
-        // ==========================================
-        // 2. STATE (100% CLOUD SYNCED, NO LOCALSTORAGE)
-        // ==========================================
-        function getTodayISO() {
-            const d = new Date();
-            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        }
-        const todayISO = getTodayISO();
-        const DEFAULT_COMPANIONS = ['Solo', 'Friends', 'Family', 'Colleagues'];
-        const CATEGORY_ICONS = ['⛽', '🍽️', '☕', '🛒', '🚗', '🛺', '🛍️', '🎬', '🏠', '💡', '📱', '💊', '🎁', '✈️', '🏋️', '📚', '🧾', '💼', '🎵', '🐾', '🔧', '🌿', '💳', '🏷️'];
-        const CHART_PALETTE = ['#1A4D3E', '#4EA87F', '#B59656', '#6F8F5A', '#8C8577', '#346B56', '#D4B475', '#5B635D'];
-
+        const TEN_DAYS_MS = 10 * 24 * 60 * 60 * 1000;
+        let activeUnsubscribers = [];
         const state = {
             theme: 'light',
             geminiApiKey: '',
@@ -937,7 +1003,8 @@
             expenses: [],
             people: [],
             commutes: [],
-            lent: []
+            lent: [],
+            recentlyDeleted: []
         };
 
         const ui = {
@@ -959,18 +1026,116 @@
             comCarType: 'mine',
             quickCatIcon: '🏷️',
             settingsCatIcon: '🏷️',
+            trashTab: 'all',
             confirmFn: null
         };
 
         let charts = { cat: null, trend: null, com: null };
 
         // ==========================================
-        // 3. HELPERS & FORMATTING
+        // 5. REAL-TIME FIRESTORE SUBSCRIPTIONS (AUTH-GATED)
         // ==========================================
-        function defaultIconForCategory(name) {
-            const n = String(name || '').toLowerCase();
-            if (n.includes('fuel') || n.includes('petrol') || n.includes('diesel')) return '⛽';
-            return '🏷️';
+        function detachFirestoreListeners() {
+            activeUnsubscribers.forEach(unsub => { try { unsub(); } catch {} });
+            activeUnsubscribers = [];
+        }
+
+        async function purgeExpiredTrash(items) {
+            const now = Date.now();
+            const expired = items.filter(item => (now - (Number(item.deletedAt) || 0)) >= TEN_DAYS_MS);
+            for (const item of expired) {
+                try {
+                    await deleteDoc(doc(db, 'recently_deleted', item.id));
+                } catch (err) {
+                    console.error('Auto-wipe error:', err);
+                }
+            }
+        }
+
+        function initFirestoreSync() {
+            detachFirestoreListeners();
+            const onErr = (err) => {
+                console.error('Firestore error:', err);
+                setCloudStatus(false, 'Permission / Sync Error', err.message || 'Check Firestore rules or network');
+            };
+
+            // One-time read of legacy collections so zero historical data is lost
+            Promise.all([
+                getDocs(COL_LEGACY_CATEGORIES).catch(() => null),
+                getDocs(COL_LEGACY_EXPENSES).catch(() => null)
+            ]).then(([catSnap, expSnap]) => {
+                if (catSnap) {
+                    state.legacyCategories = catSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    mergeCategories();
+                }
+                if (expSnap) {
+                    state.legacyExpenses = expSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    mergeExpenses();
+                }
+                renderAll();
+            });
+
+            // Live listener: Categories
+            activeUnsubscribers.push(onSnapshot(COL_CATEGORIES, (snap) => {
+                state.primaryCategories = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                mergeCategories();
+                setCloudStatus(true, 'Connected: expense-tracker-59b83');
+                renderAll();
+            }, onErr));
+
+            // Live listener: Expenses
+            activeUnsubscribers.push(onSnapshot(COL_EXPENSES, (snap) => {
+                state.primaryExpenses = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                mergeExpenses();
+                setCloudStatus(true, 'Connected: expense-tracker-59b83');
+                renderAll();
+            }, onErr));
+
+            // Live listener: People
+            activeUnsubscribers.push(onSnapshot(COL_PEOPLE, (snap) => {
+                state.people = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderAll();
+            }, onErr));
+
+            // Live listener: Commutes
+            activeUnsubscribers.push(onSnapshot(COL_COMMUTES, (snap) => {
+                state.commutes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderAll();
+            }, onErr));
+
+            // Live listener: Lent
+            activeUnsubscribers.push(onSnapshot(COL_LENT, (snap) => {
+                state.lent = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderAll();
+            }, onErr));
+
+            // Live listener: Recently Deleted (with 10-day auto-wipe)
+            activeUnsubscribers.push(onSnapshot(COL_RECENTLY_DELETED, (snap) => {
+                const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                purgeExpiredTrash(items);
+                const now = Date.now();
+                state.recentlyDeleted = items
+                    .filter(item => (now - (Number(item.deletedAt) || 0)) < TEN_DAYS_MS)
+                    .sort((a, b) => (Number(b.deletedAt) || 0) - (Number(a.deletedAt) || 0));
+                renderSettings();
+                lucide.createIcons();
+            }, onErr));
+
+            // Live listener: Settings/Config (theme + Gemini API key)
+            activeUnsubscribers.push(onSnapshot(DOC_SETTINGS_CONFIG, (snap) => {
+                if (snap.exists()) {
+                    const data = snap.data();
+                    if (data.theme) {
+                        state.theme = data.theme;
+                        applyTheme(state.theme);
+                    }
+                    if (typeof data.geminiApiKey === 'string') {
+                        state.geminiApiKey = data.geminiApiKey;
+                        document.getElementById('input-gemini-key').value = state.geminiApiKey;
+                    }
+                }
+                document.getElementById('jenny-key-banner').classList.toggle('hidden', !!state.geminiApiKey);
+            }, onErr));
         }
 
         function formatINR(n) {
@@ -1636,6 +1801,57 @@
                     <button type="button" data-rm-person="${p.id}" class="btn-rm-person btn-tactile px-2.5 py-1 rounded-lg text-xs font-bold text-bronze dark:text-ochre hover:bg-bronze/10 dark:hover:bg-ochre/15">Remove</button>
                 </div>
             `).join('') : `<div class="p-4 text-xs text-olivemuted dark:text-stonemuted text-center">No custom people added yet.</div>`;
+
+            // Recently Deleted Trash Bin
+            document.querySelectorAll('.trash-tab-btn').forEach(btn => {
+                const active = btn.dataset.trashTab === ui.trashTab;
+                btn.className = active
+                    ? 'trash-tab-btn btn-tactile px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-graphiteelev text-pine dark:text-sage shadow-xs'
+                    : 'trash-tab-btn btn-tactile px-3.5 py-1.5 rounded-lg text-xs font-bold text-olivemuted dark:text-stonemuted';
+            });
+
+            const filteredTrash = state.recentlyDeleted.filter(item => ui.trashTab === 'all' || item.type === ui.trashTab);
+            const trashContainer = document.getElementById('recently-deleted-list');
+            document.getElementById('btn-empty-trash').classList.toggle('hidden', state.recentlyDeleted.length === 0);
+
+            if (!filteredTrash.length) {
+                trashContainer.innerHTML = `<div class="p-5 text-xs text-olivemuted dark:text-stonemuted text-center">No recently deleted items.</div>`;
+            } else {
+                const now = Date.now();
+                trashContainer.innerHTML = filteredTrash.map(item => {
+                    const remainingMs = Math.max(0, TEN_DAYS_MS - (now - (Number(item.deletedAt) || now)));
+                    const daysLeft = Math.max(1, Math.ceil(remainingMs / (24 * 60 * 60 * 1000)));
+                    const d = item.data || {};
+                    let titleHtml = '';
+                    let subHtml = '';
+
+                    if (item.type === 'category') {
+                        const ic = d.icon || defaultIconForCategory(d.name);
+                        titleHtml = `<span class="text-base">${ic}</span> <span class="font-bold">${esc(d.name || 'Category')}</span> <span class="px-1.5 py-0.5 rounded bg-pine/10 dark:bg-sage/15 text-pine dark:text-sage text-[10px] font-bold uppercase">Category</span>`;
+                        subHtml = `Deleted on ${formatDate(new Date(item.deletedAt).toISOString().slice(0, 10))}`;
+                    } else {
+                        const cat = getCat(d.categoryId);
+                        titleHtml = `<span class="text-base">${cat.icon}</span> <span class="font-bold">${esc(d.note || cat.name)}</span> <span class="num-tabular font-bold text-pine dark:text-sage">${formatINR(d.amount)}</span>`;
+                        subHtml = `${formatDate(d.date)} · ${esc(d.paymentMode || 'UPI')} · ${esc(d.companion || 'Solo')}`;
+                    }
+
+                    return `
+                        <div class="px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-chalk/50 dark:bg-graphiteelev/40">
+                            <div class="space-y-0.5 min-w-0">
+                                <div class="flex flex-wrap items-center gap-2 text-sm">${titleHtml}</div>
+                                <div class="flex flex-wrap items-center gap-2 text-xs text-olivemuted dark:text-stonemuted">
+                                    <span>${subHtml}</span>
+                                    <span class="px-2 py-0.5 rounded-md bg-brass/15 dark:bg-gold/15 text-brass dark:text-gold text-[11px] font-bold">${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} left</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button type="button" data-restore-trash="${item.id}" class="btn-restore-trash btn-tactile px-3 py-1.5 rounded-lg bg-pine/10 hover:bg-pine/20 dark:bg-sage/15 dark:hover:bg-sage/25 text-pine dark:text-sage text-xs font-bold">Restore</button>
+                                <button type="button" data-wipe-trash="${item.id}" class="btn-wipe-trash btn-tactile px-2.5 py-1.5 rounded-lg hairline text-bronze dark:text-ochre text-xs font-bold hover:border-bronze dark:hover:border-ochre">Delete Forever</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
         }
 
         function renderAll() {
@@ -1841,6 +2057,27 @@
         }
 
         function bindEvents() {
+            // Google Sign-In & Sign-Out
+            document.getElementById('btn-google-signin').addEventListener('click', async () => {
+                const errBox = document.getElementById('auth-error-box');
+                errBox.classList.add('hidden');
+                try {
+                    await signInWithPopup(auth, googleProvider);
+                } catch (err) {
+                    console.error('Google Sign-In error:', err);
+                    errBox.textContent = err.message || 'Sign-in failed. Make sure Google Sign-In is enabled in Firebase Authentication and your domain is authorized.';
+                    errBox.classList.remove('hidden');
+                }
+            });
+
+            const handleSignOut = async () => {
+                detachFirestoreListeners();
+                await signOut(auth);
+                showToast('Signed out');
+            };
+            document.getElementById('btn-signout').addEventListener('click', handleSignOut);
+            document.getElementById('btn-settings-signout').addEventListener('click', handleSignOut);
+
             // Sidebar collapse
             document.getElementById('btn-collapse-sidebar').addEventListener('click', () => {
                 ui.sidebarCollapsed = !ui.sidebarCollapsed;
@@ -1913,33 +2150,33 @@
             document.getElementById('filter-search').addEventListener('input', e => { ui.search = e.target.value; ui.expPage = 1; renderDashboard(); });
             document.getElementById('filter-cat').addEventListener('change', e => { ui.filterCat = e.target.value; ui.expPage = 1; renderDashboard(); });
             document.getElementById('filter-mode').addEventListener('change', e => { ui.filterMode = e.target.value; ui.expPage = 1; renderDashboard(); });
-            document.getElementById('filter-comp').addEventListener('change', e => { ui.filterComp = e.target.value; ui.expPage = 1; renderDashboard(); });
-            document.getElementById('btn-prev-page').addEventListener('click', () => { if (ui.expPage > 1) { ui.expPage--; renderDashboard(); } });
-            document.getElementById('btn-next-page').addEventListener('click', () => { ui.expPage++; renderDashboard(); });
-
-            // Expense Modal: Payment Mode Other toggle
-            document.getElementById('exp-mode').addEventListener('change', e => {
-                document.getElementById('exp-mode-custom').classList.toggle('hidden', e.target.value !== 'Other');
-            });
-
-            // Expense Modal: Auto-calculate liters
-            const calcLiters = () => {
-                const a = parseFloat(document.getElementById('exp-amount').value);
-                const r = parseFloat(document.getElementById('exp-fuel-rate').value);
-                if (a > 0 && r > 0) document.getElementById('exp-fuel-liters').value = (a / r).toFixed(2);
-            };
-            document.getElementById('exp-amount').addEventListener('input', calcLiters);
-            document.getElementById('exp-fuel-rate').addEventListener('input', calcLiters);
-
-            // Icon Pickers (Quick-Add & Settings)
-            document.getElementById('btn-quick-icon-toggle').addEventListener('click', () => {
-                const picker = document.getElementById('quick-icon-picker');
-                picker.classList.toggle('hidden');
-                if (!picker.classList.contains('hidden')) {
-                    renderIconGrid('quick-icon-picker', ui.quickCatIcon, (ic) => {
-                        ui.quickCatIcon = ic;
-                        document.getElementById('quick-icon-preview').textContent = ic;
-                        picker.classList.add('hidden');
+            // Edit / Delete Expense (Soft-Delete to Recently Deleted for 10 days)
+            document.getElementById('expenses-list').addEventListener('click', e => {
+                const ed = e.target.closest('.btn-edit-exp');
+                if (ed) {
+                    const exp = state.expenses.find(x => x.id === ed.dataset.editExp);
+                    if (exp) openExpenseModal(exp);
+                    return;
+                }
+                const dl = e.target.closest('.btn-del-exp');
+                if (dl) {
+                    const exp = state.expenses.find(x => x.id === dl.dataset.delExp);
+                    if (!exp) return;
+                    askConfirm('Move to Recently Deleted?', 'This transaction will be kept in Settings → Recently Deleted for 10 days before permanent wipe.', async () => {
+                        const { id, _collection, ...cleanData } = exp;
+                        await addDoc(COL_RECENTLY_DELETED, {
+                            type: 'expense',
+                            originalId: exp.id,
+                            data: cleanData,
+                            deletedAt: Date.now()
+                        });
+                        await deleteDoc(doc(db, exp._collection || 'expenses', exp.id));
+                        if (exp._collection === 'spendwise_expenses') {
+                            state.legacyExpenses = state.legacyExpenses.filter(x => x.id !== exp.id);
+                            mergeExpenses();
+                            renderAll();
+                        }
+                        showToast('Moved to Recently Deleted');
                     });
                 }
             });
@@ -2199,15 +2436,72 @@
                 if (b) {
                     const colName = b.dataset.rmCol || 'categories';
                     const id = b.dataset.rmCat;
-                    askConfirm('Remove Category?', 'Existing expenses will remain untouched as Uncategorized.', async () => {
+                    const cat = state.categories.find(c => c.id === id);
+                    if (!cat) return;
+                    askConfirm('Move Category to Recently Deleted?', 'It will stay in Recently Deleted for 10 days. Existing expenses remain untouched.', async () => {
+                        const { id: origId, _collection, ...cleanData } = cat;
+                        await addDoc(COL_RECENTLY_DELETED, {
+                            type: 'category',
+                            originalId: origId,
+                            data: cleanData,
+                            deletedAt: Date.now()
+                        });
                         await deleteDoc(doc(db, colName, id));
                         if (colName === 'spendwise_categories') {
                             state.legacyCategories = state.legacyCategories.filter(x => x.id !== id);
                             mergeCategories();
                             renderAll();
                         }
-                        showToast('Category removed');
+                        showToast('Category moved to Recently Deleted');
                     });
+                }
+            });
+
+            // Recently Deleted Trash Controls
+            document.querySelectorAll('.trash-tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    ui.trashTab = btn.dataset.trashTab;
+                    renderSettings();
+                    lucide.createIcons();
+                });
+            });
+
+            document.getElementById('recently-deleted-list').addEventListener('click', async e => {
+                const restoreBtn = e.target.closest('.btn-restore-trash');
+                if (restoreBtn) {
+                    const item = state.recentlyDeleted.find(x => x.id === restoreBtn.dataset.restoreTrash);
+                    if (!item) return;
+                    const targetCol = item.type === 'category' ? 'categories' : 'expenses';
+                    if (item.originalId) {
+                        await setDoc(doc(db, targetCol, item.originalId), item.data || {});
+                    } else {
+                        await addDoc(collection(db, targetCol), item.data || {});
+                    }
+                    await deleteDoc(doc(db, 'recently_deleted', item.id));
+                    showToast(item.type === 'category' ? 'Category restored' : 'Transaction restored');
+                    return;
+                }
+
+                const wipeBtn = e.target.closest('.btn-wipe-trash');
+                if (wipeBtn) {
+                    const id = wipeBtn.dataset.wipeTrash;
+                    askConfirm('Delete Forever?', 'This item will be permanently erased and cannot be recovered.', async () => {
+                        await deleteDoc(doc(db, 'recently_deleted', id));
+                        showToast('Deleted permanently');
+                    });
+                }
+            });
+
+            document.getElementById('btn-empty-trash').addEventListener('click', () => {
+                if (!state.recentlyDeleted.length) return;
+                askConfirm('Empty Trash?', `Permanently delete all ${state.recentlyDeleted.length} items in Recently Deleted?`, async () => {
+                    const items = [...state.recentlyDeleted];
+                    for (const item of items) {
+                        await deleteDoc(doc(db, 'recently_deleted', item.id));
+                    }
+                    showToast('Trash emptied');
+                });
+            });
                 }
             });
             document.getElementById('settings-add-person-form').addEventListener('submit', async e => {
@@ -2296,11 +2590,31 @@
         // ==========================================
         // 10. BOOTSTRAP
         // ==========================================
+        // 10. BOOTSTRAP (AUTH-GATED)
+        // ==========================================
         window.addEventListener('DOMContentLoaded', () => {
             applyTheme(state.theme);
             bindEvents();
-            renderAll();
-            initFirestoreSync();
+            lucide.createIcons();
+
+            onAuthStateChanged(auth, (user) => {
+                const authGate = document.getElementById('auth-gate');
+                const appShell = document.getElementById('app-shell');
+
+                if (user) {
+                    document.getElementById('user-display-name').textContent = user.displayName || 'Signed In';
+                    document.getElementById('user-display-email').textContent = user.email || '';
+                    authGate.classList.add('hidden');
+                    appShell.classList.remove('hidden');
+                    renderAll();
+                    initFirestoreSync();
+                } else {
+                    detachFirestoreListeners();
+                    appShell.classList.add('hidden');
+                    authGate.classList.remove('hidden');
+                    lucide.createIcons();
+                }
+            });
         });
     </script>
 </body>
