@@ -833,22 +833,41 @@
         <div id="modal-commute" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-obsidian/65 backdrop-blur-sm">
             <div class="modal-panel bg-white dark:bg-graphite rounded-2xl hairline shadow-2xl w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden">
                 <div class="px-6 py-4 border-b border-stoneborder dark:border-darkborder flex items-center justify-between shrink-0">
-                    <h3 class="text-xl font-extrabold">Log Commute Trip</h3>
+                    <h3 id="com-modal-title" class="text-xl font-extrabold">Log Commute Trip</h3>
                     <button type="button" data-close="modal-commute" class="p-1.5 rounded-lg text-olivemuted dark:text-stonemuted hover:bg-chalk dark:hover:bg-graphiteelev"><i data-lucide="x" class="w-5 h-5"></i></button>
                 </div>
                 <form id="form-commute" class="p-6 space-y-4 overflow-y-auto">
+                    <input type="hidden" id="com-id">
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div>
                             <label for="com-date" class="block text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted mb-1.5">Date *</label>
                             <input id="com-date" type="date" required class="w-full px-3 py-2.5 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-sm font-semibold">
                         </div>
                         <div>
-                            <label for="com-from" class="block text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted mb-1.5">From *</label>
-                            <input id="com-from" type="text" required placeholder="e.g., Home / Kukatpally" class="w-full px-3 py-2.5 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-sm font-semibold">
+                            <label for="com-from" class="block text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted mb-1.5">Going From *</label>
+                            <input id="com-from" type="text" required placeholder="e.g., Home / A" class="w-full px-3 py-2.5 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-sm font-semibold">
                         </div>
                         <div>
-                            <label for="com-to" class="block text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted mb-1.5">To *</label>
-                            <input id="com-to" type="text" required placeholder="e.g., Office / Gachibowli" class="w-full px-3 py-2.5 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-sm font-semibold">
+                            <label for="com-to" class="block text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted mb-1.5">Going To *</label>
+                            <input id="com-to" type="text" required placeholder="e.g., Office / B" class="w-full px-3 py-2.5 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-sm font-semibold">
+                        </div>
+                    </div>
+
+                    <!-- Auto Vice-Versa Return Route (Editable if return destination changes) -->
+                    <div class="p-3.5 rounded-xl bg-chalk/70 dark:bg-graphiteelev/60 hairline space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-brass dark:text-gold">Return Route (Auto Vice-Versa)</span>
+                            <button id="btn-reset-return-route" type="button" class="hidden text-[11px] font-bold text-pine dark:text-sage hover:underline">Reset to Vice-Versa</button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="com-return-from" class="block text-[11px] font-bold text-olivemuted dark:text-stonemuted mb-1">Return From</label>
+                                <input id="com-return-from" type="text" placeholder="Auto: Going To (B)" class="w-full px-3 py-2 rounded-lg hairline bg-white dark:bg-obsidian text-xs font-semibold">
+                            </div>
+                            <div>
+                                <label for="com-return-to" class="block text-[11px] font-bold text-olivemuted dark:text-stonemuted mb-1">Return To</label>
+                                <input id="com-return-to" type="text" placeholder="Auto: Going From (A)" class="w-full px-3 py-2 rounded-lg hairline bg-white dark:bg-obsidian text-xs font-semibold">
+                            </div>
                         </div>
                     </div>
 
@@ -885,8 +904,9 @@
 
                         <!-- Coming Back (Return) -->
                         <div class="p-4 rounded-xl bg-chalk dark:bg-graphiteelev hairline space-y-3">
-                            <div class="flex items-center justify-between">
+                            <div class="flex items-center justify-between gap-2">
                                 <h4 class="text-xs font-bold uppercase tracking-wider text-brass dark:text-gold">Coming Back (Return) Riders</h4>
+                                <span id="com-return-route-preview" class="text-[11px] font-bold text-olivemuted dark:text-stonemuted truncate"></span>
                             </div>
                             <div class="flex gap-2">
                                 <select id="com-return-select" class="flex-1 px-3 py-2 rounded-lg hairline bg-white dark:bg-obsidian text-xs font-semibold"></select>
@@ -912,7 +932,7 @@
                             <label for="com-auto-fare" class="block text-xs font-bold text-olivemuted dark:text-stonemuted mb-1">Auto Fare to Colleague's Home (₹)</label>
                             <input id="com-auto-fare" type="number" min="0" value="0" class="num-tabular w-full px-3 py-2 rounded-lg hairline bg-white dark:bg-obsidian text-sm font-bold">
                         </div>
-                        <label class="flex items-center gap-2 cursor-pointer">
+                        <label id="com-log-exp-wrap" class="flex items-center gap-2 cursor-pointer">
                             <input id="com-log-exp" type="checkbox" class="w-4 h-4 accent-pine dark:accent-sage">
                             <span class="text-xs font-semibold">Also log auto fare as an Expense</span>
                         </label>
@@ -1166,6 +1186,8 @@
             comPeriod: 'monthly',
             comCarType: 'mine',
             comRiders: [],
+            returnFromEdited: false,
+            returnToEdited: false,
             quickCatIcon: '🏷️',
             settingsCatIcon: '🏷️',
             trashTab: 'all',
@@ -1453,7 +1475,13 @@
             // Live listener: People
             activeUnsubscribers.push(onSnapshot(COL_PEOPLE, (snap) => {
                 state.people = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                if (initialLoadRevealed) renderAll();
+                if (initialLoadRevealed) {
+                    renderAll();
+                    if (!document.getElementById('modal-commute').classList.contains('hidden')) {
+                        const prevCol = document.getElementById('com-col-select').value;
+                        populateCommuteSelects(prevCol || null);
+                    }
+                }
             }, onErr));
 
             // Live listener: Commutes
@@ -1513,12 +1541,15 @@
                 if (!Array.isArray(c.riders)) return;
                 c.riders.forEach((r, idx) => {
                     if (r.mustPay && r.notPaid) {
+                        const isReturn = (r.direction || 'going') === 'return';
+                        const legFrom = isReturn ? (c.returnFrom || c.to || '') : (c.from || '');
+                        const legTo = isReturn ? (c.returnTo || c.from || '') : (c.to || '');
                         items.push({
                             commuteId: c.id,
                             riderIndex: idx,
                             date: c.date || '',
-                            from: c.from || '',
-                            to: c.to || '',
+                            from: legFrom,
+                            to: legTo,
                             name: r.name || 'Colleague',
                             direction: r.direction || 'going',
                             dueAmount: Number(r.dueAmount) || 0
@@ -1644,8 +1675,13 @@
             const hist = document.getElementById('commute-list');
             hist.innerHTML = list.length ? list.map(c => {
                 const tripPool = getCommutePoolPaid(c);
+                const retFrom = c.returnFrom || c.to || '';
+                const retTo = c.returnTo || c.from || '';
                 const routeBadge = (c.from || c.to)
-                    ? `<span class="text-xs font-semibold text-charcoal dark:text-offwhite">${esc(c.from || '?')} → ${esc(c.to || '?')}</span>`
+                    ? `<span class="text-xs font-semibold text-charcoal dark:text-offwhite">Going: ${esc(c.from || '?')} → ${esc(c.to || '?')}</span>`
+                    : '';
+                const returnRouteBadge = (retFrom || retTo)
+                    ? `<span class="text-xs font-medium text-olivemuted dark:text-stonemuted">· Return: ${esc(retFrom || '?')} → ${esc(retTo || '?')}</span>`
                     : '';
 
                 const renderRiderBadges = (dir, label) => {
@@ -1676,6 +1712,7 @@
                                 </span>
                                 <span class="text-xs font-medium text-olivemuted dark:text-stonemuted">${formatDate(c.date)}</span>
                                 ${routeBadge}
+                                ${returnRouteBadge}
                             </div>
                             ${renderRiderBadges('going', 'Going')}
                             ${renderRiderBadges('return', 'Return')}
@@ -1684,7 +1721,10 @@
                         <div class="flex items-center gap-3">
                             ${(c.carType === 'mine' && tripPool > 0) ? `<span class="num-tabular px-2.5 py-0.5 rounded-md bg-pine/10 dark:bg-sage/15 text-pine dark:text-sage text-xs font-bold">Pool: +${formatINR(tripPool)}</span>` : ''}
                             ${Number(c.autoFare) > 0 ? `<span class="num-tabular text-xs font-bold">Auto: ${formatINR(c.autoFare)}</span>` : ''}
-                            <button type="button" data-del-com="${c.id}" class="btn-del-com btn-tactile px-2.5 py-1 rounded-lg hairline text-bronze dark:text-ochre text-xs font-bold">Delete</button>
+                            <div class="flex gap-1.5">
+                                <button type="button" data-edit-com="${c.id}" class="btn-edit-com btn-tactile px-2.5 py-1 rounded-lg hairline text-xs font-bold hover:border-pine dark:hover:border-sage">Edit</button>
+                                <button type="button" data-del-com="${c.id}" class="btn-del-com btn-tactile px-2.5 py-1 rounded-lg hairline text-bronze dark:text-ochre text-xs font-bold hover:border-bronze dark:hover:border-ochre">Delete</button>
+                            </div>
                         </div>
                     </div>
                 `;
@@ -2294,19 +2334,82 @@
 
         function populateCommuteSelects(selectCol = null) {
             const cols = getColleagues();
-            const opts = cols.length
+            const optionsHtml = cols.length
                 ? cols.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('')
                 : `<option value="">Add a colleague first...</option>`;
-            const sel = document.getElementById('com-col-select');
-            sel.innerHTML = opts;
-            document.getElementById('com-going-select').innerHTML = opts;
-            document.getElementById('com-return-select').innerHTML = opts;
+
+            const colSel = document.getElementById('com-col-select');
+            const goingSel = document.getElementById('com-going-select');
+            const returnSel = document.getElementById('com-return-select');
+
+            colSel.innerHTML = optionsHtml;
+            goingSel.innerHTML = optionsHtml;
+            returnSel.innerHTML = optionsHtml;
+
             if (selectCol) {
-                sel.value = selectCol;
-                document.getElementById('com-going-select').value = selectCol;
-                document.getElementById('com-return-select').value = selectCol;
+                colSel.value = selectCol;
+                goingSel.value = selectCol;
+                returnSel.value = selectCol;
             }
-            document.getElementById('com-exp-cat').innerHTML = state.categories.map(c => `<option value="${c.id}">${c.icon} ${esc(c.name)}</option>`).join('');
+
+            const expCatSel = document.getElementById('com-exp-cat');
+            expCatSel.innerHTML = state.categories.length
+                ? state.categories.map(c => `<option value="${c.id}">${c.icon} ${esc(c.name)}</option>`).join('')
+                : `<option value="">No categories yet</option>`;
+        }
+
+        function updateReturnRoutePreview() {
+            const retFrom = document.getElementById('com-return-from').value.trim();
+            const retTo = document.getElementById('com-return-to').value.trim();
+            const previewEl = document.getElementById('com-return-route-preview');
+            if (previewEl) {
+                previewEl.textContent = (retFrom || retTo) ? `${retFrom || '?'} → ${retTo || '?'}` : '';
+            }
+            const resetBtn = document.getElementById('btn-reset-return-route');
+            if (resetBtn) {
+                resetBtn.classList.toggle('hidden', !(ui.returnFromEdited || ui.returnToEdited));
+            }
+        }
+
+        function openCommuteModal(edit = null) {
+            document.getElementById('com-modal-title').textContent = edit ? 'Edit Commute Trip' : 'Log Commute Trip';
+            document.getElementById('com-id').value = edit ? edit.id : '';
+            document.getElementById('com-date').value = edit ? (edit.date || todayISO) : todayISO;
+            const goingFrom = edit ? (edit.from || '') : '';
+            const goingTo = edit ? (edit.to || '') : '';
+            const retFrom = edit ? (edit.returnFrom || goingTo) : '';
+            const retTo = edit ? (edit.returnTo || goingFrom) : '';
+
+            document.getElementById('com-from').value = goingFrom;
+            document.getElementById('com-to').value = goingTo;
+            document.getElementById('com-return-from').value = retFrom;
+            document.getElementById('com-return-to').value = retTo;
+            ui.returnFromEdited = !!(edit && edit.returnFrom && edit.returnFrom !== goingTo);
+            ui.returnToEdited = !!(edit && edit.returnTo && edit.returnTo !== goingFrom);
+            updateReturnRoutePreview();
+
+            document.getElementById('com-auto-fare').value = edit ? String(Number(edit.autoFare) || 0) : '0';
+            document.getElementById('com-note').value = edit ? (edit.note || '') : '';
+            document.getElementById('com-log-exp').checked = false;
+            document.getElementById('com-log-exp-wrap').classList.toggle('hidden', !!edit);
+            document.getElementById('com-exp-cat-wrap').classList.add('hidden');
+            document.getElementById('com-rider-error').classList.add('hidden');
+
+            ui.comRiders = (edit && Array.isArray(edit.riders))
+                ? edit.riders.map(r => ({
+                    name: r.name || '',
+                    direction: r.direction || 'going',
+                    mustPay: !!r.mustPay,
+                    amountPaid: Number(r.amountPaid) > 0 ? String(r.amountPaid) : '',
+                    notPaid: !!r.notPaid,
+                    dueAmount: Number(r.dueAmount) > 0 ? String(r.dueAmount) : ''
+                }))
+                : [];
+
+            populateCommuteSelects(edit && edit.carType === 'colleague' ? edit.colleagueName : null);
+            renderComRiders();
+            setComCar(edit ? (edit.carType || 'mine') : 'mine');
+            openModal('modal-commute');
         }
 
         function renderComRiders() {
@@ -2755,25 +2858,42 @@
 
             // Commute Events
             document.getElementById('commute-period').addEventListener('change', e => { ui.comPeriod = e.target.value; renderCommute(); });
-            document.getElementById('btn-add-commute').addEventListener('click', () => {
-                document.getElementById('com-date').value = todayISO;
-                document.getElementById('com-from').value = '';
-                document.getElementById('com-to').value = '';
-                document.getElementById('com-auto-fare').value = '0';
-                document.getElementById('com-note').value = '';
-                document.getElementById('com-log-exp').checked = false;
-                document.getElementById('com-exp-cat-wrap').classList.add('hidden');
-                document.getElementById('com-rider-error').classList.add('hidden');
-                ui.comRiders = [];
-                populateCommuteSelects();
-                renderComRiders();
-                setComCar('mine');
-                openModal('modal-commute');
-            });
+            document.getElementById('btn-add-commute').addEventListener('click', () => openCommuteModal());
             document.getElementById('btn-com-mine').addEventListener('click', () => setComCar('mine'));
             document.getElementById('btn-com-col').addEventListener('click', () => setComCar('colleague'));
             document.getElementById('com-log-exp').addEventListener('change', e => {
                 document.getElementById('com-exp-cat-wrap').classList.toggle('hidden', !e.target.checked);
+            });
+
+            // Auto Vice-Versa Sync: Going From (A) -> Return To (A), Going To (B) -> Return From (B)
+            document.getElementById('com-from').addEventListener('input', e => {
+                if (!ui.returnToEdited) {
+                    document.getElementById('com-return-to').value = e.target.value;
+                }
+                updateReturnRoutePreview();
+            });
+            document.getElementById('com-to').addEventListener('input', e => {
+                if (!ui.returnFromEdited) {
+                    document.getElementById('com-return-from').value = e.target.value;
+                }
+                updateReturnRoutePreview();
+            });
+            document.getElementById('com-return-from').addEventListener('input', e => {
+                const goingTo = document.getElementById('com-to').value;
+                ui.returnFromEdited = e.target.value.trim() !== '' && e.target.value !== goingTo;
+                updateReturnRoutePreview();
+            });
+            document.getElementById('com-return-to').addEventListener('input', e => {
+                const goingFrom = document.getElementById('com-from').value;
+                ui.returnToEdited = e.target.value.trim() !== '' && e.target.value !== goingFrom;
+                updateReturnRoutePreview();
+            });
+            document.getElementById('btn-reset-return-route').addEventListener('click', () => {
+                ui.returnFromEdited = false;
+                ui.returnToEdited = false;
+                document.getElementById('com-return-from').value = document.getElementById('com-to').value;
+                document.getElementById('com-return-to').value = document.getElementById('com-from').value;
+                updateReturnRoutePreview();
             });
 
             // Quick-add colleague from My Car riders section
@@ -2890,9 +3010,12 @@
                 const date = document.getElementById('com-date').value;
                 const from = document.getElementById('com-from').value.trim();
                 const to = document.getElementById('com-to').value.trim();
+                const returnFrom = document.getElementById('com-return-from').value.trim() || to;
+                const returnTo = document.getElementById('com-return-to').value.trim() || from;
                 const colleagueName = ui.comCarType === 'colleague' ? document.getElementById('com-col-select').value : '';
                 const autoFare = ui.comCarType === 'colleague' ? (parseFloat(document.getElementById('com-auto-fare').value) || 0) : 0;
                 const note = document.getElementById('com-note').value.trim();
+                const comId = document.getElementById('com-id').value;
 
                 let cleanRiders = [];
                 let poolAmount = 0;
@@ -2915,91 +3038,54 @@
                         });
                         if (r.mustPay && !r.notPaid) poolAmount += paidNum;
                     }
+                    // Preserve legacy poolAmount if editing an older trip that has no riders list
+                    if (comId && cleanRiders.length === 0) {
+                        const existing = state.commutes.find(c => c.id === comId);
+                        if (existing && (!Array.isArray(existing.riders) || existing.riders.length === 0)) {
+                            poolAmount = Number(existing.poolAmount) || 0;
+                        }
+                    }
                 }
 
                 closeModal('modal-commute');
 
-                await addDoc(COL_COMMUTES, {
+                const payload = {
                     date,
                     from,
                     to,
+                    returnFrom,
+                    returnTo,
                     carType: ui.comCarType,
                     colleagueName,
                     autoFare,
                     poolAmount,
                     riders: cleanRiders,
                     note
-                });
+                };
 
-                if (ui.comCarType === 'colleague' && autoFare > 0 && document.getElementById('com-log-exp').checked) {
-                    const catId = document.getElementById('com-exp-cat').value;
-                    if (catId) {
-                        await addDoc(COL_EXPENSES, {
-                            date,
-                            amount: autoFare,
-                            categoryId: catId,
-                            paymentMode: 'UPI',
-                            companion: 'Solo',
-                            note: `Auto fare to ${colleagueName}'s home`,
-                            fuelRate: 0,
-                            fuelLiters: 0,
-                            createdAt: Date.now()
-                        });
+                if (comId) {
+                    await updateDoc(doc(db, 'commutes', comId), payload);
+                    showToast('Trip updated');
+                } else {
+                    await addDoc(COL_COMMUTES, payload);
+
+                    if (ui.comCarType === 'colleague' && autoFare > 0 && document.getElementById('com-log-exp').checked) {
+                        const catId = document.getElementById('com-exp-cat').value;
+                        if (catId) {
+                            await addDoc(COL_EXPENSES, {
+                                date,
+                                amount: autoFare,
+                                categoryId: catId,
+                                paymentMode: 'UPI',
+                                companion: 'Solo',
+                                note: `Auto fare to ${colleagueName}'s home`,
+                                fuelRate: 0,
+                                fuelLiters: 0,
+                                createdAt: Date.now()
+                            });
+                        }
                     }
-                }
-                showToast('Trip logged');
-            });
-
-            // Backlog: Mark Paid button & Modal Submit
-            document.getElementById('commute-backlog-list').addEventListener('click', e => {
-                const btn = e.target.closest('.btn-mark-paid');
-                if (!btn) return;
-                const comId = btn.dataset.mpCom;
-                const rIdx = Number(btn.dataset.mpIdx);
-                const trip = state.commutes.find(c => c.id === comId);
-                if (!trip || !Array.isArray(trip.riders) || !trip.riders[rIdx]) return;
-                const rider = trip.riders[rIdx];
-                document.getElementById('mp-commute-id').value = comId;
-                document.getElementById('mp-rider-index').value = String(rIdx);
-                document.getElementById('mp-info').textContent = `${rider.name} (${rider.direction === 'return' ? 'Return' : 'Going'}) on ${formatDate(trip.date)}`;
-                document.getElementById('mp-amount').value = Number(rider.dueAmount) > 0 ? rider.dueAmount : '';
-                openModal('modal-mark-paid');
-            });
-
-            document.getElementById('form-mark-paid').addEventListener('submit', async e => {
-                e.preventDefault();
-                const comId = document.getElementById('mp-commute-id').value;
-                const rIdx = Number(document.getElementById('mp-rider-index').value);
-                const receivedAmt = parseFloat(document.getElementById('mp-amount').value) || 0;
-                const trip = state.commutes.find(c => c.id === comId);
-                if (!trip || !Array.isArray(trip.riders) || !trip.riders[rIdx]) return;
-
-                const updatedRiders = trip.riders.map((r, idx) => {
-                    if (idx !== rIdx) return r;
-                    return {
-                        ...r,
-                        notPaid: false,
-                        amountPaid: receivedAmt,
-                        dueAmount: 0
-                    };
-                });
-                const updatedPoolAmount = updatedRiders.reduce((s, r) => s + (r.mustPay && !r.notPaid ? (Number(r.amountPaid) || 0) : 0), 0);
-
-                closeModal('modal-mark-paid');
-                await updateDoc(doc(db, 'commutes', comId), {
-                    riders: updatedRiders,
-                    poolAmount: updatedPoolAmount
-                });
-                showToast('Marked as paid & removed from backlog');
-            });
-
-            document.getElementById('commute-list').addEventListener('click', e => {
-                const dl = e.target.closest('.btn-del-com');
-                if (dl) {
-                    askConfirm('Delete Trip?', 'Remove this commute log permanently?', async () => {
-                        await deleteDoc(doc(db, 'commutes', dl.dataset.delCom));
-                        showToast('Trip deleted');
-                    });
+                    showToast('Trip logged');
                 }
             });
 
@@ -3057,6 +3143,65 @@
                         showToast('Category moved to Recently Deleted');
                     });
                 }
+            });
+
+            // Commute History: Edit & Delete Trip
+            document.getElementById('commute-list').addEventListener('click', e => {
+                const ed = e.target.closest('.btn-edit-com');
+                if (ed) {
+                    const trip = state.commutes.find(c => c.id === ed.dataset.editCom);
+                    if (trip) openCommuteModal(trip);
+                    return;
+                }
+                const dl = e.target.closest('.btn-del-com');
+                if (dl) {
+                    askConfirm('Delete Trip?', 'Remove this commute log permanently?', async () => {
+                        await deleteDoc(doc(db, 'commutes', dl.dataset.delCom));
+                        showToast('Trip deleted');
+                    });
+                }
+            });
+
+            // Pool Backlog: Mark Paid Modal & Submit
+            document.getElementById('commute-backlog-list').addEventListener('click', e => {
+                const btn = e.target.closest('.btn-mark-paid');
+                if (!btn) return;
+                const comId = btn.dataset.mpCom;
+                const riderIdx = Number(btn.dataset.mpIdx);
+                const trip = state.commutes.find(c => c.id === comId);
+                if (!trip || !Array.isArray(trip.riders) || !trip.riders[riderIdx]) return;
+                const r = trip.riders[riderIdx];
+                const isReturn = (r.direction || 'going') === 'return';
+                const legFrom = isReturn ? (trip.returnFrom || trip.to || '?') : (trip.from || '?');
+                const legTo = isReturn ? (trip.returnTo || trip.from || '?') : (trip.to || '?');
+
+                document.getElementById('mp-commute-id').value = comId;
+                document.getElementById('mp-rider-index').value = String(riderIdx);
+                document.getElementById('mp-info').textContent = `${r.name} · ${isReturn ? 'Return' : 'Going'} (${legFrom} → ${legTo}) on ${formatDate(trip.date)}`;
+                document.getElementById('mp-amount').value = Number(r.dueAmount) > 0 ? String(r.dueAmount) : '';
+                openModal('modal-mark-paid');
+            });
+
+            document.getElementById('form-mark-paid').addEventListener('submit', async e => {
+                e.preventDefault();
+                const comId = document.getElementById('mp-commute-id').value;
+                const riderIdx = Number(document.getElementById('mp-rider-index').value);
+                const paidAmt = parseFloat(document.getElementById('mp-amount').value) || 0;
+                const trip = state.commutes.find(c => c.id === comId);
+                if (!trip || !Array.isArray(trip.riders) || !trip.riders[riderIdx]) return;
+
+                const updatedRiders = trip.riders.map((r, i) => i === riderIdx
+                    ? { ...r, mustPay: true, notPaid: false, amountPaid: paidAmt, dueAmount: 0 }
+                    : r
+                );
+                const newPoolAmount = updatedRiders.reduce((s, r) => s + (r.mustPay && !r.notPaid ? (Number(r.amountPaid) || 0) : 0), 0);
+
+                closeModal('modal-mark-paid');
+                await updateDoc(doc(db, 'commutes', comId), {
+                    riders: updatedRiders,
+                    poolAmount: newPoolAmount
+                });
+                showToast(`Marked paid (+${formatINR(paidAmt)})`);
             });
 
             // Recently Deleted Trash Controls
