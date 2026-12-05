@@ -122,8 +122,20 @@
 </head>
 <body class="bg-chalk dark:bg-obsidian text-charcoal dark:text-offwhite antialiased min-h-screen transition-colors duration-200 pb-20 lg:pb-0">
 
+    <!-- ==================== INITIAL PRELOADER SPLASH ==================== -->
+    <div id="app-preloader" class="fixed inset-0 z-50 flex flex-col items-center justify-center p-4 bg-chalk dark:bg-obsidian transition-colors duration-200">
+        <div class="w-16 h-16 rounded-2xl bg-pine dark:bg-sage text-white dark:text-obsidian flex items-center justify-center shadow-lg mb-4">
+            <i data-lucide="wallet" class="w-8 h-8"></i>
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight">SpendWise</h1>
+        <div class="flex items-center gap-2.5 mt-3 text-sm font-semibold text-olivemuted dark:text-stonemuted">
+            <i data-lucide="loader-2" class="w-4 h-4 animate-spin text-pine dark:text-sage"></i>
+            <span id="preloader-text">Loading your workspace...</span>
+        </div>
+    </div>
+
     <!-- ==================== LUXURY GOOGLE SIGN-IN GATE ==================== -->
-    <div id="auth-gate" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-chalk dark:bg-obsidian transition-colors duration-200">
+    <div id="auth-gate" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-chalk dark:bg-obsidian transition-colors duration-200">
         <div class="modal-panel bg-white dark:bg-graphite rounded-3xl hairline shadow-2xl w-full max-w-md p-8 text-center space-y-6">
             <div class="w-16 h-16 mx-auto rounded-2xl bg-pine dark:bg-sage text-white dark:text-obsidian flex items-center justify-center shadow-md">
                 <i data-lucide="wallet" class="w-8 h-8"></i>
@@ -465,17 +477,19 @@
                             <p id="com-mine" class="num-tabular text-2xl sm:text-3xl font-bold text-pine dark:text-sage mt-2">0</p>
                         </div>
                         <div class="card-lift bg-white dark:bg-graphite rounded-2xl hairline p-5">
+                            <p class="text-xs font-bold uppercase tracking-wider text-brass dark:text-gold">Colleagues' Cars</p>
+                            <p id="com-col" class="num-tabular text-2xl sm:text-3xl font-bold text-brass dark:text-gold mt-2">0</p>
+                            <p id="com-auto-sub" class="num-tabular text-xs font-semibold text-olivemuted dark:text-stonemuted mt-1">Auto: ₹0</p>
+                        </div>
+                        <div class="card-lift bg-white dark:bg-graphite rounded-2xl hairline p-5">
                             <p class="text-xs font-bold uppercase tracking-wider text-pine dark:text-sage">Pool Received</p>
                             <p id="com-pool" class="num-tabular text-2xl sm:text-3xl font-bold text-pine dark:text-sage mt-2">₹0</p>
                             <p id="com-net" class="num-tabular text-xs font-semibold text-olivemuted dark:text-stonemuted mt-1">Net: +₹0</p>
                         </div>
-                        <div class="card-lift bg-white dark:bg-graphite rounded-2xl hairline p-5">
-                            <p class="text-xs font-bold uppercase tracking-wider text-brass dark:text-gold">Colleagues' Cars</p>
-                            <p id="com-col" class="num-tabular text-2xl sm:text-3xl font-bold text-brass dark:text-gold mt-2">0</p>
-                        </div>
                         <div class="card-lift bg-white dark:bg-graphite rounded-2xl hairline p-5 col-span-2 lg:col-span-1">
-                            <p class="text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted">Total Auto Fare</p>
-                            <p id="com-auto" class="num-tabular text-2xl sm:text-3xl font-bold mt-2">₹0</p>
+                            <p class="text-xs font-bold uppercase tracking-wider text-bronze dark:text-ochre">Pending Backlog</p>
+                            <p id="com-backlog-count" class="num-tabular text-2xl sm:text-3xl font-bold text-bronze dark:text-ochre mt-2">0</p>
+                            <p id="com-backlog-amt" class="num-tabular text-xs font-semibold text-olivemuted dark:text-stonemuted mt-1">Due: ₹0</p>
                         </div>
                     </div>
 
@@ -493,6 +507,18 @@
                             <p class="text-xs text-olivemuted dark:text-stonemuted mb-3">Exact rides, pool earnings & auto fare spent</p>
                             <div id="commute-scorecard" class="space-y-2.5"></div>
                         </div>
+                    </div>
+
+                    <!-- Pool Backlog / Pending Payments -->
+                    <div class="bg-white dark:bg-graphite rounded-2xl hairline overflow-hidden">
+                        <div class="px-5 py-4 border-b border-stoneborder dark:border-darkborder flex items-center justify-between gap-2">
+                            <div>
+                                <h3 class="text-base font-bold">Pool Backlog — Pending Payments</h3>
+                                <p class="text-xs text-olivemuted dark:text-stonemuted mt-0.5">Colleagues marked as Must Pay & Not Paid across all trips.</p>
+                            </div>
+                            <span id="backlog-badge" class="hidden num-tabular px-2.5 py-1 rounded-lg bg-bronze/15 dark:bg-ochre/15 text-bronze dark:text-ochre text-xs font-bold">0 pending</span>
+                        </div>
+                        <div id="commute-backlog-list" class="divide-y divide-stoneborder dark:divide-darkborder"></div>
                     </div>
 
                     <!-- Commute History -->
@@ -805,16 +831,27 @@
 
         <!-- 2. LOG COMMUTE MODAL -->
         <div id="modal-commute" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-obsidian/65 backdrop-blur-sm">
-            <div class="modal-panel bg-white dark:bg-graphite rounded-2xl hairline shadow-2xl w-full max-w-md overflow-hidden">
-                <div class="px-6 py-4 border-b border-stoneborder dark:border-darkborder flex items-center justify-between">
+            <div class="modal-panel bg-white dark:bg-graphite rounded-2xl hairline shadow-2xl w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden">
+                <div class="px-6 py-4 border-b border-stoneborder dark:border-darkborder flex items-center justify-between shrink-0">
                     <h3 class="text-xl font-extrabold">Log Commute Trip</h3>
                     <button type="button" data-close="modal-commute" class="p-1.5 rounded-lg text-olivemuted dark:text-stonemuted hover:bg-chalk dark:hover:bg-graphiteelev"><i data-lucide="x" class="w-5 h-5"></i></button>
                 </div>
-                <form id="form-commute" class="p-6 space-y-4">
-                    <div>
-                        <label for="com-date" class="block text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted mb-1.5">Date</label>
-                        <input id="com-date" type="date" required class="w-full px-3.5 py-2.5 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-sm font-semibold">
+                <form id="form-commute" class="p-6 space-y-4 overflow-y-auto">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label for="com-date" class="block text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted mb-1.5">Date *</label>
+                            <input id="com-date" type="date" required class="w-full px-3 py-2.5 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-sm font-semibold">
+                        </div>
+                        <div>
+                            <label for="com-from" class="block text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted mb-1.5">From *</label>
+                            <input id="com-from" type="text" required placeholder="e.g., Home / Kukatpally" class="w-full px-3 py-2.5 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-sm font-semibold">
+                        </div>
+                        <div>
+                            <label for="com-to" class="block text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted mb-1.5">To *</label>
+                            <input id="com-to" type="text" required placeholder="e.g., Office / Gachibowli" class="w-full px-3 py-2.5 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-sm font-semibold">
+                        </div>
                     </div>
+
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted mb-1.5">Whose Car?</label>
                         <div class="grid grid-cols-2 gap-2.5">
@@ -822,12 +859,46 @@
                             <button type="button" id="btn-com-col" class="btn-tactile py-2.5 px-3 rounded-xl hairline bg-chalk dark:bg-graphiteelev font-bold text-sm">Colleague's Car</button>
                         </div>
                     </div>
-                    <div id="com-mine-fields" class="space-y-2 p-4 rounded-xl bg-chalk dark:bg-graphiteelev hairline">
-                        <label for="com-pool-amount" class="block text-xs font-bold text-pine dark:text-sage">Pool Amount Received (₹)</label>
-                        <input id="com-pool-amount" type="number" min="0" step="1" value="0" placeholder="0"
-                            class="num-tabular w-full px-3 py-2 rounded-lg hairline bg-white dark:bg-obsidian text-sm font-bold focus:outline-none focus:ring-2 focus:ring-pine/40 dark:focus:ring-sage/40">
-                        <p class="text-[11px] text-olivemuted dark:text-stonemuted leading-snug">Enter total amount received from colleagues/pool riders for this trip (optional).</p>
+
+                    <!-- MY CAR: CO-PASSENGERS (GOING & COMING BACK) -->
+                    <div id="com-mine-fields" class="space-y-4">
+                        <!-- Quick-add new colleague to saved list -->
+                        <div class="p-3.5 rounded-xl bg-chalk dark:bg-graphiteelev hairline space-y-2">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted">Quick-Add Colleague to Saved List</p>
+                            <div class="flex gap-2">
+                                <input id="quick-rider-col-input" type="text" placeholder="+ New colleague name..." class="flex-1 px-3 py-1.5 rounded-lg hairline bg-white dark:bg-obsidian text-xs font-medium">
+                                <button id="btn-quick-rider-col" type="button" class="btn-tactile px-3 py-1.5 rounded-lg bg-pine/10 dark:bg-sage/15 text-pine dark:text-sage text-xs font-bold">Save</button>
+                            </div>
+                        </div>
+
+                        <!-- Going (One-Way) -->
+                        <div class="p-4 rounded-xl bg-chalk dark:bg-graphiteelev hairline space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-pine dark:text-sage">Going (One-Way) Riders</h4>
+                            </div>
+                            <div class="flex gap-2">
+                                <select id="com-going-select" class="flex-1 px-3 py-2 rounded-lg hairline bg-white dark:bg-obsidian text-xs font-semibold"></select>
+                                <button id="btn-add-going-rider" type="button" class="btn-tactile px-3.5 py-2 rounded-lg bg-pine hover:bg-pinehover dark:bg-sage dark:hover:bg-sagehover text-white dark:text-obsidian text-xs font-bold">Add Rider</button>
+                            </div>
+                            <div id="com-going-riders-list" class="space-y-2"></div>
+                        </div>
+
+                        <!-- Coming Back (Return) -->
+                        <div class="p-4 rounded-xl bg-chalk dark:bg-graphiteelev hairline space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-brass dark:text-gold">Coming Back (Return) Riders</h4>
+                            </div>
+                            <div class="flex gap-2">
+                                <select id="com-return-select" class="flex-1 px-3 py-2 rounded-lg hairline bg-white dark:bg-obsidian text-xs font-semibold"></select>
+                                <button id="btn-add-return-rider" type="button" class="btn-tactile px-3.5 py-2 rounded-lg bg-pine hover:bg-pinehover dark:bg-sage dark:hover:bg-sagehover text-white dark:text-obsidian text-xs font-bold">Add Rider</button>
+                            </div>
+                            <div id="com-return-riders-list" class="space-y-2"></div>
+                        </div>
+
+                        <div id="com-rider-error" class="hidden p-3 rounded-xl bg-bronze/10 dark:bg-ochre/15 border border-bronze/30 dark:border-ochre/30 text-xs font-bold text-bronze dark:text-ochre"></div>
                     </div>
+
+                    <!-- COLLEAGUE'S CAR FIELDS -->
                     <div id="com-col-fields" class="hidden space-y-3 p-4 rounded-xl bg-chalk dark:bg-graphiteelev hairline">
                         <div>
                             <label for="com-col-select" class="block text-xs font-bold text-olivemuted dark:text-stonemuted mb-1">Colleague Name</label>
@@ -850,6 +921,7 @@
                             <select id="com-exp-cat" class="w-full px-3 py-1.5 rounded-lg hairline bg-white dark:bg-obsidian text-xs font-semibold"></select>
                         </div>
                     </div>
+
                     <div>
                         <label for="com-note" class="block text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted mb-1.5">Notes</label>
                         <input id="com-note" type="text" placeholder="Optional note..." class="w-full px-3.5 py-2.5 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-sm">
@@ -923,6 +995,29 @@
                     <div class="flex justify-end gap-2.5 pt-2">
                         <button type="button" data-close="modal-repay" class="btn-tactile px-4 py-2.5 rounded-xl hairline text-sm font-bold">Cancel</button>
                         <button type="submit" class="btn-tactile px-5 py-2.5 rounded-xl bg-pine hover:bg-pinehover dark:bg-sage dark:hover:bg-sagehover text-white dark:text-obsidian text-sm font-bold">Save Repayment</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- 4B. MARK BACKLOG PAID MODAL -->
+        <div id="modal-mark-paid" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-obsidian/65 backdrop-blur-sm">
+            <div class="modal-panel bg-white dark:bg-graphite rounded-2xl hairline shadow-2xl w-full max-w-sm overflow-hidden">
+                <div class="px-6 py-4 border-b border-stoneborder dark:border-darkborder flex items-center justify-between">
+                    <h3 class="text-lg font-extrabold">Mark Pool Ride Paid</h3>
+                    <button type="button" data-close="modal-mark-paid" class="p-1.5 rounded-lg text-olivemuted dark:text-stonemuted hover:bg-chalk dark:hover:bg-graphiteelev"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+                <form id="form-mark-paid" class="p-6 space-y-4">
+                    <input type="hidden" id="mp-commute-id">
+                    <input type="hidden" id="mp-rider-index">
+                    <p id="mp-info" class="text-sm font-semibold text-olivemuted dark:text-stonemuted"></p>
+                    <div>
+                        <label for="mp-amount" class="block text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted mb-1.5">Amount Received (₹) *</label>
+                        <input id="mp-amount" type="number" step="1" min="1" required placeholder="0" class="num-tabular w-full px-3.5 py-2.5 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-lg font-bold">
+                    </div>
+                    <div class="flex justify-end gap-2.5 pt-1">
+                        <button type="button" data-close="modal-mark-paid" class="btn-tactile px-4 py-2 rounded-xl hairline text-sm font-bold">Cancel</button>
+                        <button type="submit" class="btn-tactile px-5 py-2 rounded-xl bg-pine hover:bg-pinehover dark:bg-sage dark:hover:bg-sagehover text-white dark:text-obsidian text-sm font-bold">Confirm Paid</button>
                     </div>
                 </form>
             </div>
@@ -1070,14 +1165,42 @@
             lentFilter: 'all',
             comPeriod: 'monthly',
             comCarType: 'mine',
+            comRiders: [],
             quickCatIcon: '🏷️',
             settingsCatIcon: '🏷️',
             trashTab: 'all',
             confirmFn: null
         };
 
+        let initialLoadRevealed = false;
+
+        function revealAppShell() {
+            if (initialLoadRevealed) return;
+            initialLoadRevealed = true;
+            const preloader = document.getElementById('app-preloader');
+            const authGate = document.getElementById('auth-gate');
+            const appShell = document.getElementById('app-shell');
+            preloader.classList.add('hidden');
+            authGate.classList.add('hidden');
+            authGate.classList.remove('flex');
+            appShell.classList.remove('hidden');
+            renderAll();
+        }
+
+        function revealAuthGate() {
+            initialLoadRevealed = false;
+            const preloader = document.getElementById('app-preloader');
+            const authGate = document.getElementById('auth-gate');
+            const appShell = document.getElementById('app-shell');
+            preloader.classList.add('hidden');
+            appShell.classList.add('hidden');
+            authGate.classList.remove('hidden');
+            authGate.classList.add('flex');
+            lucide.createIcons();
+        }
+
         // ==========================================
-        // 4. FORMATTING & UI UTILITIES
+        // 4. FORMATTING & UI HELPERS
         // ==========================================
         function formatINR(n) {
             const num = Number(n) || 0;
@@ -1146,6 +1269,7 @@
 
         function showAuthError(msg) {
             const errBox = document.getElementById('auth-error-box');
+            if (!errBox) return;
             errBox.textContent = msg;
             errBox.classList.remove('hidden');
         }
@@ -1270,9 +1394,26 @@
 
         function initFirestoreSync() {
             detachFirestoreListeners();
+            initialLoadRevealed = false;
+            const loadedFlags = { categories: false, expenses: false, commutes: false, settings: false };
+
+            const checkInitialReady = (key) => {
+                loadedFlags[key] = true;
+                if (loadedFlags.categories && loadedFlags.expenses && loadedFlags.commutes && loadedFlags.settings) {
+                    revealAppShell();
+                }
+            };
+
+            // 4-second safety timeout so preloader never hangs
+            clearTimeout(window.__preloaderTimer);
+            window.__preloaderTimer = setTimeout(() => {
+                if (auth.currentUser) revealAppShell();
+            }, 4000);
+
             const onErr = (err) => {
                 console.error('Firestore error:', err);
                 setCloudStatus(false, 'Permission / Sync Error', err.message || 'Check Firestore rules or network');
+                if (auth.currentUser) revealAppShell();
             };
 
             // One-time read of legacy collections so zero historical data is lost
@@ -1288,7 +1429,7 @@
                     state.legacyExpenses = expSnap.docs.map(d => ({ id: d.id, ...d.data() }));
                     mergeExpenses();
                 }
-                renderAll();
+                if (initialLoadRevealed) renderAll();
             });
 
             // Live listener: Categories
@@ -1296,7 +1437,8 @@
                 state.primaryCategories = snap.docs.map(d => ({ id: d.id, ...d.data() }));
                 mergeCategories();
                 setCloudStatus(true, 'Connected: expense-tracker-59b83');
-                renderAll();
+                checkInitialReady('categories');
+                if (initialLoadRevealed) renderAll();
             }, onErr));
 
             // Live listener: Expenses
@@ -1304,25 +1446,27 @@
                 state.primaryExpenses = snap.docs.map(d => ({ id: d.id, ...d.data() }));
                 mergeExpenses();
                 setCloudStatus(true, 'Connected: expense-tracker-59b83');
-                renderAll();
+                checkInitialReady('expenses');
+                if (initialLoadRevealed) renderAll();
             }, onErr));
 
             // Live listener: People
             activeUnsubscribers.push(onSnapshot(COL_PEOPLE, (snap) => {
                 state.people = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                renderAll();
+                if (initialLoadRevealed) renderAll();
             }, onErr));
 
             // Live listener: Commutes
             activeUnsubscribers.push(onSnapshot(COL_COMMUTES, (snap) => {
                 state.commutes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                renderAll();
+                checkInitialReady('commutes');
+                if (initialLoadRevealed) renderAll();
             }, onErr));
 
             // Live listener: Lent
             activeUnsubscribers.push(onSnapshot(COL_LENT, (snap) => {
                 state.lent = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                renderAll();
+                if (initialLoadRevealed) renderAll();
             }, onErr));
 
             // Live listener: Recently Deleted (with 10-day auto-wipe)
@@ -1333,8 +1477,10 @@
                 state.recentlyDeleted = items
                     .filter(item => (nowMs - (Number(item.deletedAt) || 0)) < TEN_DAYS_MS)
                     .sort((a, b) => (Number(b.deletedAt) || 0) - (Number(a.deletedAt) || 0));
-                renderSettings();
-                lucide.createIcons();
+                if (initialLoadRevealed) {
+                    renderSettings();
+                    lucide.createIcons();
+                }
             }, onErr));
 
             // Live listener: Settings/Config (theme + Gemini API key)
@@ -1351,12 +1497,200 @@
                     }
                 }
                 document.getElementById('jenny-key-banner').classList.toggle('hidden', !!state.geminiApiKey);
+                checkInitialReady('settings');
             }, onErr));
         }
+        function getCommutePoolPaid(c) {
+            if (Array.isArray(c.riders) && c.riders.length > 0) {
+                return c.riders.reduce((s, r) => s + (r.mustPay && !r.notPaid ? (Number(r.amountPaid) || 0) : 0), 0);
+            }
+            return Number(c.poolAmount) || 0;
+        }
 
-        // ==========================================
-        // 7. DATA QUERIES
-        // ==========================================
+        function getAllBacklogItems() {
+            const items = [];
+            state.commutes.forEach(c => {
+                if (!Array.isArray(c.riders)) return;
+                c.riders.forEach((r, idx) => {
+                    if (r.mustPay && r.notPaid) {
+                        items.push({
+                            commuteId: c.id,
+                            riderIndex: idx,
+                            date: c.date || '',
+                            from: c.from || '',
+                            to: c.to || '',
+                            name: r.name || 'Colleague',
+                            direction: r.direction || 'going',
+                            dueAmount: Number(r.dueAmount) || 0
+                        });
+                    }
+                });
+            });
+            return items.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        }
+
+        function renderCommute() {
+            const list = state.commutes.filter(c => {
+                if (ui.comPeriod === 'monthly') return (c.date || '').startsWith(todayISO.slice(0, 7));
+                if (ui.comPeriod === 'yearly') return (c.date || '').startsWith(todayISO.slice(0, 4));
+                return true;
+            }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+            const mine = list.filter(c => c.carType === 'mine').length;
+            const col = list.filter(c => c.carType === 'colleague').length;
+            const auto = list.reduce((s, c) => s + (Number(c.autoFare) || 0), 0);
+            const poolReceived = list
+                .filter(c => c.carType === 'mine')
+                .reduce((s, c) => s + getCommutePoolPaid(c), 0);
+            const netBalance = poolReceived - auto;
+
+            const backlogItems = getAllBacklogItems();
+            const backlogDueTotal = backlogItems.reduce((s, item) => s + (Number(item.dueAmount) || 0), 0);
+
+            document.getElementById('com-total').textContent = list.length;
+            document.getElementById('com-mine').textContent = mine;
+            document.getElementById('com-col').textContent = col;
+            document.getElementById('com-auto-sub').textContent = `Auto: ${formatINR(auto)}`;
+            document.getElementById('com-pool').textContent = formatINR(poolReceived);
+            const netEl = document.getElementById('com-net');
+            netEl.textContent = `Net: ${netBalance >= 0 ? '+' : '-'}${formatINR(Math.abs(netBalance))}`;
+            netEl.className = netBalance >= 0
+                ? 'num-tabular text-xs font-semibold text-pine dark:text-sage mt-1'
+                : 'num-tabular text-xs font-semibold text-bronze dark:text-ochre mt-1';
+            document.getElementById('com-backlog-count').textContent = backlogItems.length;
+            document.getElementById('com-backlog-amt').textContent = backlogDueTotal > 0 ? `Due: ${formatINR(backlogDueTotal)}` : 'Unpaid rides';
+
+            // Backlog Badge & List
+            const blBadge = document.getElementById('backlog-badge');
+            if (backlogItems.length > 0) {
+                blBadge.textContent = `${backlogItems.length} pending`;
+                blBadge.classList.remove('hidden');
+            } else {
+                blBadge.classList.add('hidden');
+            }
+
+            const blContainer = document.getElementById('commute-backlog-list');
+            blContainer.innerHTML = backlogItems.length ? backlogItems.map(item => {
+                const routeText = (item.from || item.to) ? `${esc(item.from || '?')} → ${esc(item.to || '?')}` : 'Route not set';
+                const dirLabel = item.direction === 'return' ? 'Return' : 'Going';
+                return `
+                    <div class="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-chalk/40 dark:bg-graphiteelev/30">
+                        <div class="space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-sm font-bold">${esc(item.name)}</span>
+                                <span class="px-2 py-0.5 rounded-md bg-brass/15 dark:bg-gold/15 text-brass dark:text-gold text-[11px] font-bold">${dirLabel}</span>
+                                <span class="text-xs font-medium text-olivemuted dark:text-stonemuted">${formatDate(item.date)}</span>
+                                ${item.dueAmount > 0 ? `<span class="num-tabular px-2 py-0.5 rounded-md bg-bronze/15 dark:bg-ochre/15 text-bronze dark:text-ochre text-xs font-bold">Due: ${formatINR(item.dueAmount)}</span>` : ''}
+                            </div>
+                            <p class="text-xs text-olivemuted dark:text-stonemuted">${routeText}</p>
+                        </div>
+                        <button type="button" data-mp-com="${item.commuteId}" data-mp-idx="${item.riderIndex}"
+                            class="btn-mark-paid btn-tactile shrink-0 px-3.5 py-1.5 rounded-lg bg-pine hover:bg-pinehover dark:bg-sage dark:hover:bg-sagehover text-white dark:text-obsidian text-xs font-bold">
+                            Mark Paid
+                        </button>
+                    </div>
+                `;
+            }).join('') : `<div class="p-6 text-center text-xs text-olivemuted dark:text-stonemuted">All pool payments are settled — no pending backlog!</div>`;
+
+            const drivers = { 'My Car': { trips: mine, auto: 0, pool: poolReceived } };
+            list.filter(c => c.carType === 'colleague').forEach(c => {
+                const name = c.colleagueName || 'Colleague';
+                if (!drivers[name]) drivers[name] = { trips: 0, auto: 0, pool: 0 };
+                drivers[name].trips++;
+                drivers[name].auto += Number(c.autoFare) || 0;
+            });
+
+            document.getElementById('commute-scorecard').innerHTML = Object.entries(drivers).map(([name, info]) => {
+                const avgPool = info.trips > 0 ? info.pool / info.trips : 0;
+                const detailHtml = name === 'My Car'
+                    ? (info.pool > 0
+                        ? `<p class="num-tabular text-xs font-semibold text-pine dark:text-sage">Pool Received: ${formatINR(info.pool)} · Avg ${formatINR(avgPool)}/trip</p>`
+                        : '')
+                    : (info.auto > 0
+                        ? `<p class="num-tabular text-xs text-olivemuted dark:text-stonemuted">Auto Fare: ${formatINR(info.auto)}</p>`
+                        : '');
+                return `
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-chalk dark:bg-graphiteelev hairline">
+                        <div>
+                            <p class="text-sm font-bold">${name === 'My Car' ? 'My Car' : `${esc(name)}'s Car`}</p>
+                            ${detailHtml}
+                        </div>
+                        <span class="num-tabular px-3 py-1 rounded-lg bg-white dark:bg-graphite hairline text-xs font-bold">${info.trips} trips</span>
+                    </div>
+                `;
+            }).join('');
+
+            const isDark = document.documentElement.classList.contains('dark');
+            const txtColor = isDark ? '#919A93' : '#5B635D';
+            if (charts.com) charts.com.destroy();
+            charts.com = new Chart(document.getElementById('chart-commute'), {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(drivers),
+                    datasets: [{
+                        data: Object.values(drivers).map(d => d.trips),
+                        backgroundColor: Object.keys(drivers).map(k => k === 'My Car' ? (isDark ? '#4EA87F' : '#1A4D3E') : (isDark ? '#D4B475' : '#A8894C')),
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { x: { ticks: { color: txtColor } }, y: { beginAtZero: true, ticks: { stepSize: 1, color: txtColor } } }
+                }
+            });
+
+            const hist = document.getElementById('commute-list');
+            hist.innerHTML = list.length ? list.map(c => {
+                const tripPool = getCommutePoolPaid(c);
+                const routeBadge = (c.from || c.to)
+                    ? `<span class="text-xs font-semibold text-charcoal dark:text-offwhite">${esc(c.from || '?')} → ${esc(c.to || '?')}</span>`
+                    : '';
+
+                const renderRiderBadges = (dir, label) => {
+                    const riders = Array.isArray(c.riders) ? c.riders.filter(r => (r.direction || 'going') === dir) : [];
+                    if (!riders.length) return '';
+                    return `
+                        <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                            <span class="text-[11px] font-bold uppercase text-olivemuted dark:text-stonemuted">${label}:</span>
+                            ${riders.map(r => {
+                                let statusBadge = '';
+                                if (r.mustPay) {
+                                    statusBadge = r.notPaid
+                                        ? `<span class="ml-1 text-bronze dark:text-ochre font-bold">(Backlog${Number(r.dueAmount) > 0 ? ` ${formatINR(r.dueAmount)}` : ''})</span>`
+                                        : `<span class="ml-1 text-pine dark:text-sage font-bold">(+${formatINR(r.amountPaid)})</span>`;
+                                }
+                                return `<span class="px-2 py-0.5 rounded-md hairline bg-chalk dark:bg-obsidian text-[11px] font-semibold">${esc(r.name)}${statusBadge}</span>`;
+                            }).join('')}
+                        </div>
+                    `;
+                };
+
+                return `
+                    <div class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold ${c.carType === 'mine' ? 'bg-pine/10 dark:bg-sage/15 text-pine dark:text-sage' : 'bg-brass/15 dark:bg-gold/15 text-brass dark:text-gold'}">
+                                    ${c.carType === 'mine' ? 'My Car' : `${esc(c.colleagueName)}'s Car`}
+                                </span>
+                                <span class="text-xs font-medium text-olivemuted dark:text-stonemuted">${formatDate(c.date)}</span>
+                                ${routeBadge}
+                            </div>
+                            ${renderRiderBadges('going', 'Going')}
+                            ${renderRiderBadges('return', 'Return')}
+                            ${c.note ? `<p class="text-sm mt-1 text-olivemuted dark:text-stonemuted">${esc(c.note)}</p>` : ''}
+                        </div>
+                        <div class="flex items-center gap-3">
+                            ${(c.carType === 'mine' && tripPool > 0) ? `<span class="num-tabular px-2.5 py-0.5 rounded-md bg-pine/10 dark:bg-sage/15 text-pine dark:text-sage text-xs font-bold">Pool: +${formatINR(tripPool)}</span>` : ''}
+                            ${Number(c.autoFare) > 0 ? `<span class="num-tabular text-xs font-bold">Auto: ${formatINR(c.autoFare)}</span>` : ''}
+                            <button type="button" data-del-com="${c.id}" class="btn-del-com btn-tactile px-2.5 py-1 rounded-lg hairline text-bronze dark:text-ochre text-xs font-bold">Delete</button>
+                        </div>
+                    </div>
+                `;
+            }).join('') : `<div class="p-8 text-center text-sm text-olivemuted dark:text-stonemuted">No commute trips logged for this period.</div>`;
+        }
+
         function getCat(id) {
             const found = state.categories.find(c => c.id === id);
             if (found) return found;
@@ -1709,102 +2043,6 @@
             }).join('');
         }
 
-        function renderCommute() {
-            const list = state.commutes.filter(c => {
-                if (ui.comPeriod === 'monthly') return (c.date || '').startsWith(todayISO.slice(0, 7));
-                if (ui.comPeriod === 'yearly') return (c.date || '').startsWith(todayISO.slice(0, 4));
-                return true;
-            }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-
-            const mine = list.filter(c => c.carType === 'mine').length;
-            const col = list.filter(c => c.carType === 'colleague').length;
-            const auto = list.reduce((s, c) => s + (Number(c.autoFare) || 0), 0);
-            const poolReceived = list
-                .filter(c => c.carType === 'mine')
-                .reduce((s, c) => s + (Number(c.poolAmount) || 0), 0);
-            const netBalance = poolReceived - auto;
-
-            document.getElementById('com-total').textContent = list.length;
-            document.getElementById('com-mine').textContent = mine;
-            document.getElementById('com-pool').textContent = formatINR(poolReceived);
-            const netEl = document.getElementById('com-net');
-            netEl.textContent = `Net: ${netBalance >= 0 ? '+' : '-'}${formatINR(Math.abs(netBalance))}`;
-            netEl.className = netBalance >= 0
-                ? 'num-tabular text-xs font-semibold text-pine dark:text-sage mt-1'
-                : 'num-tabular text-xs font-semibold text-bronze dark:text-ochre mt-1';
-            document.getElementById('com-col').textContent = col;
-            document.getElementById('com-auto').textContent = formatINR(auto);
-
-            const drivers = { 'My Car': { trips: mine, auto: 0, pool: poolReceived } };
-            list.filter(c => c.carType === 'colleague').forEach(c => {
-                const name = c.colleagueName || 'Colleague';
-                if (!drivers[name]) drivers[name] = { trips: 0, auto: 0, pool: 0 };
-                drivers[name].trips++;
-                drivers[name].auto += Number(c.autoFare) || 0;
-            });
-
-            document.getElementById('commute-scorecard').innerHTML = Object.entries(drivers).map(([name, info]) => {
-                const avgPool = info.trips > 0 ? info.pool / info.trips : 0;
-                const detailHtml = name === 'My Car'
-                    ? (info.pool > 0
-                        ? `<p class="num-tabular text-xs font-semibold text-pine dark:text-sage">Pool Received: ${formatINR(info.pool)} · Avg ${formatINR(avgPool)}/trip</p>`
-                        : '')
-                    : (info.auto > 0
-                        ? `<p class="num-tabular text-xs text-olivemuted dark:text-stonemuted">Auto Fare: ${formatINR(info.auto)}</p>`
-                        : '');
-                return `
-                    <div class="flex items-center justify-between p-3 rounded-xl bg-chalk dark:bg-graphiteelev hairline">
-                        <div>
-                            <p class="text-sm font-bold">${name === 'My Car' ? 'My Car' : `${esc(name)}'s Car`}</p>
-                            ${detailHtml}
-                        </div>
-                        <span class="num-tabular px-3 py-1 rounded-lg bg-white dark:bg-graphite hairline text-xs font-bold">${info.trips} trips</span>
-                    </div>
-                `;
-            }).join('');
-
-            const isDark = document.documentElement.classList.contains('dark');
-            const txtColor = isDark ? '#919A93' : '#5B635D';
-            if (charts.com) charts.com.destroy();
-            charts.com = new Chart(document.getElementById('chart-commute'), {
-                type: 'bar',
-                data: {
-                    labels: Object.keys(drivers),
-                    datasets: [{
-                        data: Object.values(drivers).map(d => d.trips),
-                        backgroundColor: Object.keys(drivers).map(k => k === 'My Car' ? (isDark ? '#4EA87F' : '#1A4D3E') : (isDark ? '#D4B475' : '#A8894C')),
-                        borderRadius: 6
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: { x: { ticks: { color: txtColor } }, y: { beginAtZero: true, ticks: { stepSize: 1, color: txtColor } } }
-                }
-            });
-
-            const hist = document.getElementById('commute-list');
-            hist.innerHTML = list.length ? list.map(c => `
-                <div class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold ${c.carType === 'mine' ? 'bg-pine/10 dark:bg-sage/15 text-pine dark:text-sage' : 'bg-brass/15 dark:bg-gold/15 text-brass dark:text-gold'}">
-                                ${c.carType === 'mine' ? 'My Car' : `${esc(c.colleagueName)}'s Car`}
-                            </span>
-                            <span class="text-xs font-medium text-olivemuted dark:text-stonemuted">${formatDate(c.date)}</span>
-                        </div>
-                        ${c.note ? `<p class="text-sm mt-1">${esc(c.note)}</p>` : ''}
-                    </div>
-                    <div class="flex items-center gap-3">
-                        ${(c.carType === 'mine' && Number(c.poolAmount) > 0) ? `<span class="num-tabular px-2.5 py-0.5 rounded-md bg-pine/10 dark:bg-sage/15 text-pine dark:text-sage text-xs font-bold">Pool: +${formatINR(c.poolAmount)}</span>` : ''}
-                        ${Number(c.autoFare) > 0 ? `<span class="num-tabular text-xs font-bold">Auto: ${formatINR(c.autoFare)}</span>` : ''}
-                        <button type="button" data-del-com="${c.id}" class="btn-del-com btn-tactile px-2.5 py-1 rounded-lg hairline text-bronze dark:text-ochre text-xs font-bold">Delete</button>
-                    </div>
-                </div>
-            `).join('') : `<div class="p-8 text-center text-sm text-olivemuted dark:text-stonemuted">No commute trips logged for this period.</div>`;
-        }
-
         function renderSettings() {
             document.getElementById('settings-cat-count').textContent = state.categories.length;
             const catList = document.getElementById('settings-cat-list');
@@ -1906,7 +2144,8 @@
             const totalAutoFare = state.commutes.reduce((s, c) => s + (Number(c.autoFare) || 0), 0);
             const totalPoolReceived = state.commutes
                 .filter(c => c.carType === 'mine')
-                .reduce((s, c) => s + (Number(c.poolAmount) || 0), 0);
+                .reduce((s, c) => s + getCommutePoolPaid(c), 0);
+            const backlogItems = getAllBacklogItems();
             return JSON.stringify({
                 currency: 'INR (₹)',
                 totalExpenses: state.expenses.length,
@@ -1918,7 +2157,9 @@
                     colleagueCar: state.commutes.filter(c => c.carType === 'colleague').length,
                     totalAutoFare,
                     totalPoolReceived,
-                    netCommuteBalance: totalPoolReceived - totalAutoFare
+                    netCommuteBalance: totalPoolReceived - totalAutoFare,
+                    pendingBacklogCount: backlogItems.length,
+                    pendingBacklogAmount: backlogItems.reduce((s, b) => s + (Number(b.dueAmount) || 0), 0)
                 },
                 recentExpenses: state.expenses.slice(0, 20).map(e => ({
                     date: e.date,
@@ -2053,10 +2294,83 @@
 
         function populateCommuteSelects(selectCol = null) {
             const cols = getColleagues();
+            const opts = cols.length
+                ? cols.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('')
+                : `<option value="">Add a colleague first...</option>`;
             const sel = document.getElementById('com-col-select');
-            sel.innerHTML = cols.length ? cols.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('') : `<option value="">Add a colleague below...</option>`;
-            if (selectCol) sel.value = selectCol;
+            sel.innerHTML = opts;
+            document.getElementById('com-going-select').innerHTML = opts;
+            document.getElementById('com-return-select').innerHTML = opts;
+            if (selectCol) {
+                sel.value = selectCol;
+                document.getElementById('com-going-select').value = selectCol;
+                document.getElementById('com-return-select').value = selectCol;
+            }
             document.getElementById('com-exp-cat').innerHTML = state.categories.map(c => `<option value="${c.id}">${c.icon} ${esc(c.name)}</option>`).join('');
+        }
+
+        function renderComRiders() {
+            const renderDir = (dir, containerId) => {
+                const container = document.getElementById(containerId);
+                const rows = ui.comRiders
+                    .map((r, idx) => ({ ...r, _idx: idx }))
+                    .filter(r => r.direction === dir);
+
+                if (!rows.length) {
+                    container.innerHTML = `<p class="text-xs text-olivemuted dark:text-stonemuted italic">No colleagues added yet.</p>`;
+                    return;
+                }
+
+                container.innerHTML = rows.map(r => {
+                    const hasAmount = r.amountPaid !== '' && Number(r.amountPaid) > 0;
+                    const dirBadgeClass = dir === 'return'
+                        ? 'bg-brass/15 dark:bg-gold/15 text-brass dark:text-gold'
+                        : 'bg-pine/10 dark:bg-sage/15 text-pine dark:text-sage';
+
+                    return `
+                        <div class="p-3 rounded-xl bg-white dark:bg-obsidian hairline space-y-2.5" data-rider-row="${r._idx}">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-bold">${esc(r.name)}</span>
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${dirBadgeClass}">${dir === 'return' ? 'Return' : 'Going'}</span>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                                        <input type="checkbox" class="rider-must-pay w-3.5 h-3.5 accent-pine dark:accent-sage" data-idx="${r._idx}" ${r.mustPay ? 'checked' : ''}>
+                                        <span class="text-xs font-bold">Must Pay? (YES)</span>
+                                    </label>
+                                    <button type="button" class="rider-remove text-bronze dark:text-ochre text-xs font-bold hover:underline" data-idx="${r._idx}">Remove</button>
+                                </div>
+                            </div>
+                            ${r.mustPay ? `
+                                <div class="pt-2 border-t border-stoneborder dark:border-darkborder grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-center">
+                                    <div>
+                                        <label class="block text-[10px] font-bold uppercase text-olivemuted dark:text-stonemuted mb-1">Amount Paid (₹)</label>
+                                        <input type="number" min="0" step="1" placeholder="Enter amount..."
+                                            class="rider-amount num-tabular w-full px-2.5 py-1.5 rounded-lg hairline bg-chalk dark:bg-graphiteelev text-xs font-bold disabled:opacity-45"
+                                            data-idx="${r._idx}" value="${esc(r.amountPaid)}" ${r.notPaid ? 'disabled' : ''}>
+                                    </div>
+                                    <div class="space-y-1.5">
+                                        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none ${hasAmount ? 'opacity-45 cursor-not-allowed' : ''}">
+                                            <input type="checkbox" class="rider-not-paid w-3.5 h-3.5 accent-bronze dark:accent-ochre"
+                                                data-idx="${r._idx}" ${r.notPaid ? 'checked' : ''} ${hasAmount ? 'disabled' : ''}>
+                                            <span class="text-xs font-bold text-bronze dark:text-ochre">Not Paid (Add to Backlog)</span>
+                                        </label>
+                                        ${r.notPaid ? `
+                                            <input type="number" min="0" step="1" placeholder="Optional Due ₹..."
+                                                class="rider-due num-tabular w-full px-2.5 py-1 rounded-lg hairline bg-chalk dark:bg-graphiteelev text-xs font-semibold"
+                                                data-idx="${r._idx}" value="${esc(r.dueAmount)}">
+                                        ` : ''}
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('');
+            };
+
+            renderDir('going', 'com-going-riders-list');
+            renderDir('return', 'com-return-riders-list');
         }
 
         function setComCar(type) {
@@ -2443,12 +2757,16 @@
             document.getElementById('commute-period').addEventListener('change', e => { ui.comPeriod = e.target.value; renderCommute(); });
             document.getElementById('btn-add-commute').addEventListener('click', () => {
                 document.getElementById('com-date').value = todayISO;
-                document.getElementById('com-pool-amount').value = '0';
+                document.getElementById('com-from').value = '';
+                document.getElementById('com-to').value = '';
                 document.getElementById('com-auto-fare').value = '0';
                 document.getElementById('com-note').value = '';
                 document.getElementById('com-log-exp').checked = false;
                 document.getElementById('com-exp-cat-wrap').classList.add('hidden');
+                document.getElementById('com-rider-error').classList.add('hidden');
+                ui.comRiders = [];
                 populateCommuteSelects();
+                renderComRiders();
                 setComCar('mine');
                 openModal('modal-commute');
             });
@@ -2457,6 +2775,103 @@
             document.getElementById('com-log-exp').addEventListener('change', e => {
                 document.getElementById('com-exp-cat-wrap').classList.toggle('hidden', !e.target.checked);
             });
+
+            // Quick-add colleague from My Car riders section
+            document.getElementById('btn-quick-rider-col').addEventListener('click', async () => {
+                const inp = document.getElementById('quick-rider-col-input');
+                const name = inp.value.trim();
+                if (!name) return;
+                inp.value = '';
+                await addDoc(COL_PEOPLE, { name, type: 'colleague' });
+                setTimeout(() => populateCommuteSelects(name), 120);
+                showToast(`Saved "${name}"`);
+            });
+
+            // Add Going / Return Rider
+            const addRiderForDirection = (dir, selectId) => {
+                const name = document.getElementById(selectId).value;
+                if (!name) {
+                    showToast('Add a colleague name first');
+                    return;
+                }
+                ui.comRiders.push({
+                    name,
+                    direction: dir,
+                    mustPay: false,
+                    amountPaid: '',
+                    notPaid: false,
+                    dueAmount: ''
+                });
+                document.getElementById('com-rider-error').classList.add('hidden');
+                renderComRiders();
+            };
+            document.getElementById('btn-add-going-rider').addEventListener('click', () => addRiderForDirection('going', 'com-going-select'));
+            document.getElementById('btn-add-return-rider').addEventListener('click', () => addRiderForDirection('return', 'com-return-select'));
+
+            // Rider Row Event Delegation (Mutual Exclusion: Amount Paid vs Not Paid)
+            const handleRiderEvents = (containerId) => {
+                const container = document.getElementById(containerId);
+                container.addEventListener('click', e => {
+                    const rm = e.target.closest('.rider-remove');
+                    if (rm) {
+                        const idx = Number(rm.dataset.idx);
+                        ui.comRiders.splice(idx, 1);
+                        renderComRiders();
+                    }
+                });
+                container.addEventListener('change', e => {
+                    const idx = Number(e.target.dataset.idx);
+                    if (isNaN(idx) || !ui.comRiders[idx]) return;
+                    const r = ui.comRiders[idx];
+
+                    if (e.target.classList.contains('rider-must-pay')) {
+                        r.mustPay = e.target.checked;
+                        if (!r.mustPay) {
+                            r.amountPaid = '';
+                            r.notPaid = false;
+                            r.dueAmount = '';
+                        }
+                        renderComRiders();
+                    } else if (e.target.classList.contains('rider-not-paid')) {
+                        r.notPaid = e.target.checked;
+                        if (r.notPaid) {
+                            r.amountPaid = '';
+                        } else {
+                            r.dueAmount = '';
+                        }
+                        renderComRiders();
+                    }
+                });
+                container.addEventListener('input', e => {
+                    const idx = Number(e.target.dataset.idx);
+                    if (isNaN(idx) || !ui.comRiders[idx]) return;
+                    const r = ui.comRiders[idx];
+
+                    if (e.target.classList.contains('rider-amount')) {
+                        r.amountPaid = e.target.value;
+                        const hasAmt = r.amountPaid.trim() !== '' && Number(r.amountPaid) > 0;
+                        const rowEl = e.target.closest('[data-rider-row]');
+                        const notPaidCb = rowEl ? rowEl.querySelector('.rider-not-paid') : null;
+                        if (hasAmt) {
+                            r.notPaid = false;
+                            r.dueAmount = '';
+                            if (notPaidCb) {
+                                notPaidCb.checked = false;
+                                notPaidCb.disabled = true;
+                                notPaidCb.parentElement.classList.add('opacity-45', 'cursor-not-allowed');
+                            }
+                        } else if (notPaidCb) {
+                            notPaidCb.disabled = false;
+                            notPaidCb.parentElement.classList.remove('opacity-45', 'cursor-not-allowed');
+                        }
+                    } else if (e.target.classList.contains('rider-due')) {
+                        r.dueAmount = e.target.value;
+                    }
+                });
+            };
+            handleRiderEvents('com-going-riders-list');
+            handleRiderEvents('com-return-riders-list');
+
             document.getElementById('btn-quick-col').addEventListener('click', async () => {
                 const inp = document.getElementById('quick-col-input');
                 const name = inp.value.trim();
@@ -2466,21 +2881,53 @@
                 setTimeout(() => populateCommuteSelects(name), 120);
                 showToast(`Added "${name}"`);
             });
+
             document.getElementById('form-commute').addEventListener('submit', async e => {
                 e.preventDefault();
+                const errEl = document.getElementById('com-rider-error');
+                errEl.classList.add('hidden');
+
                 const date = document.getElementById('com-date').value;
+                const from = document.getElementById('com-from').value.trim();
+                const to = document.getElementById('com-to').value.trim();
                 const colleagueName = ui.comCarType === 'colleague' ? document.getElementById('com-col-select').value : '';
                 const autoFare = ui.comCarType === 'colleague' ? (parseFloat(document.getElementById('com-auto-fare').value) || 0) : 0;
-                const poolAmount = ui.comCarType === 'mine' ? (parseFloat(document.getElementById('com-pool-amount').value) || 0) : 0;
                 const note = document.getElementById('com-note').value.trim();
+
+                let cleanRiders = [];
+                let poolAmount = 0;
+
+                if (ui.comCarType === 'mine') {
+                    for (const r of ui.comRiders) {
+                        const paidNum = parseFloat(r.amountPaid) || 0;
+                        if (r.mustPay && paidNum <= 0 && !r.notPaid) {
+                            errEl.textContent = `For ${r.name} (${r.direction === 'return' ? 'Return' : 'Going'}), enter Amount Paid (₹) or check "Not Paid (Add to Backlog)".`;
+                            errEl.classList.remove('hidden');
+                            return;
+                        }
+                        cleanRiders.push({
+                            name: r.name,
+                            direction: r.direction,
+                            mustPay: !!r.mustPay,
+                            amountPaid: r.mustPay && !r.notPaid ? paidNum : 0,
+                            notPaid: !!(r.mustPay && r.notPaid),
+                            dueAmount: r.mustPay && r.notPaid ? (parseFloat(r.dueAmount) || 0) : 0
+                        });
+                        if (r.mustPay && !r.notPaid) poolAmount += paidNum;
+                    }
+                }
+
                 closeModal('modal-commute');
 
                 await addDoc(COL_COMMUTES, {
                     date,
+                    from,
+                    to,
                     carType: ui.comCarType,
                     colleagueName,
                     autoFare,
                     poolAmount,
+                    riders: cleanRiders,
                     note
                 });
 
@@ -2502,6 +2949,50 @@
                 }
                 showToast('Trip logged');
             });
+
+            // Backlog: Mark Paid button & Modal Submit
+            document.getElementById('commute-backlog-list').addEventListener('click', e => {
+                const btn = e.target.closest('.btn-mark-paid');
+                if (!btn) return;
+                const comId = btn.dataset.mpCom;
+                const rIdx = Number(btn.dataset.mpIdx);
+                const trip = state.commutes.find(c => c.id === comId);
+                if (!trip || !Array.isArray(trip.riders) || !trip.riders[rIdx]) return;
+                const rider = trip.riders[rIdx];
+                document.getElementById('mp-commute-id').value = comId;
+                document.getElementById('mp-rider-index').value = String(rIdx);
+                document.getElementById('mp-info').textContent = `${rider.name} (${rider.direction === 'return' ? 'Return' : 'Going'}) on ${formatDate(trip.date)}`;
+                document.getElementById('mp-amount').value = Number(rider.dueAmount) > 0 ? rider.dueAmount : '';
+                openModal('modal-mark-paid');
+            });
+
+            document.getElementById('form-mark-paid').addEventListener('submit', async e => {
+                e.preventDefault();
+                const comId = document.getElementById('mp-commute-id').value;
+                const rIdx = Number(document.getElementById('mp-rider-index').value);
+                const receivedAmt = parseFloat(document.getElementById('mp-amount').value) || 0;
+                const trip = state.commutes.find(c => c.id === comId);
+                if (!trip || !Array.isArray(trip.riders) || !trip.riders[rIdx]) return;
+
+                const updatedRiders = trip.riders.map((r, idx) => {
+                    if (idx !== rIdx) return r;
+                    return {
+                        ...r,
+                        notPaid: false,
+                        amountPaid: receivedAmt,
+                        dueAmount: 0
+                    };
+                });
+                const updatedPoolAmount = updatedRiders.reduce((s, r) => s + (r.mustPay && !r.notPaid ? (Number(r.amountPaid) || 0) : 0), 0);
+
+                closeModal('modal-mark-paid');
+                await updateDoc(doc(db, 'commutes', comId), {
+                    riders: updatedRiders,
+                    poolAmount: updatedPoolAmount
+                });
+                showToast('Marked as paid & removed from backlog');
+            });
+
             document.getElementById('commute-list').addEventListener('click', e => {
                 const dl = e.target.closest('.btn-del-com');
                 if (dl) {
@@ -2716,21 +3207,14 @@
             });
 
             onAuthStateChanged(auth, (user) => {
-                const authGate = document.getElementById('auth-gate');
-                const appShell = document.getElementById('app-shell');
-
                 if (user) {
                     document.getElementById('user-display-name').textContent = user.displayName || 'Signed In';
                     document.getElementById('user-display-email').textContent = user.email || '';
-                    authGate.classList.add('hidden');
-                    appShell.classList.remove('hidden');
-                    renderAll();
                     initFirestoreSync();
                 } else {
+                    clearTimeout(window.__preloaderTimer);
                     detachFirestoreListeners();
-                    appShell.classList.add('hidden');
-                    authGate.classList.remove('hidden');
-                    lucide.createIcons();
+                    revealAuthGate();
                 }
             });
         }
