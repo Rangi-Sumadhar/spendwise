@@ -9,7 +9,7 @@
     <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231A4D3E'/%3E%3Crect x='14' y='20' width='36' height='26' rx='6' fill='none' stroke='%23D4B475' stroke-width='3.5'/%3E%3Cpath d='M38 30h12v6H38a3 3 0 0 1 0-6z' fill='%23D4B475'/%3E%3C/svg%3E">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Chart.js -->
+    <!-- Chart.js 4.4.1 -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -134,7 +134,7 @@
                     Private personal finance & commute tracker synced securely to your Google Cloud database.
                 </p>
             </div>
-            <div id="auth-error-box" class="hidden p-3.5 rounded-xl bg-bronze/10 dark:bg-ochre/15 border border-bronze/30 dark:border-ochre/30 text-xs font-semibold text-bronze dark:text-ochre text-left"></div>
+            <div id="auth-error-box" class="hidden p-3.5 rounded-xl bg-bronze/10 dark:bg-ochre/15 border border-bronze/30 dark:border-ochre/30 text-xs font-semibold text-bronze dark:text-ochre text-left leading-relaxed"></div>
             <button id="btn-google-signin" type="button"
                 class="btn-tactile w-full inline-flex items-center justify-center gap-3 px-6 py-3.5 rounded-xl bg-pine hover:bg-pinehover dark:bg-sage dark:hover:bg-sagehover text-white dark:text-obsidian text-base font-bold shadow-md disabled:opacity-60">
                 <i data-lucide="log-in" class="w-5 h-5"></i>
@@ -335,7 +335,7 @@
                         </div>
                     </div>
 
-                    <!-- 2 Interactive Charts (Category Breakdown & Spending Trend) -->
+                    <!-- 2 Interactive Charts -->
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                         <div class="card-lift bg-white dark:bg-graphite rounded-2xl hairline p-5 flex flex-col">
                             <h3 class="text-base font-bold">Category Breakdown</h3>
@@ -353,7 +353,7 @@
                         </div>
                     </div>
 
-                    <!-- TRANSACTIONS SECTION WITH SUBTLE SUB-TABS: Expenses | Lent & Due -->
+                    <!-- TRANSACTIONS SECTION: Expenses | Lent & Due -->
                     <div class="bg-white dark:bg-graphite rounded-2xl hairline overflow-hidden">
                         <div class="px-5 pt-4 pb-3 border-b border-stoneborder dark:border-darkborder flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-chalk dark:bg-obsidian hairline self-start">
@@ -439,7 +439,7 @@
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div>
                             <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Commute & Carpool</h2>
-                            <p class="text-sm sm:text-base text-olivemuted dark:text-stonemuted mt-0.5">Track your car vs colleagues' cars, auto fares to their home, and carpool fairness.</p>
+                            <p class="text-sm sm:text-base text-olivemuted dark:text-stonemuted mt-0.5">Track your car vs colleagues' cars, pool ride earnings, auto fares, and carpool fairness.</p>
                         </div>
                         <div class="flex items-center gap-2.5">
                             <select id="commute-period" class="px-3.5 py-2.5 rounded-xl hairline bg-white dark:bg-graphite text-sm font-bold">
@@ -454,8 +454,8 @@
                         </div>
                     </div>
 
-                    <!-- Commute KPIs -->
-                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- 5 Commute KPIs -->
+                    <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
                         <div class="card-lift bg-white dark:bg-graphite rounded-2xl hairline p-5">
                             <p class="text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted">Total Trips</p>
                             <p id="com-total" class="num-tabular text-2xl sm:text-3xl font-bold mt-2">0</p>
@@ -465,16 +465,21 @@
                             <p id="com-mine" class="num-tabular text-2xl sm:text-3xl font-bold text-pine dark:text-sage mt-2">0</p>
                         </div>
                         <div class="card-lift bg-white dark:bg-graphite rounded-2xl hairline p-5">
+                            <p class="text-xs font-bold uppercase tracking-wider text-pine dark:text-sage">Pool Received</p>
+                            <p id="com-pool" class="num-tabular text-2xl sm:text-3xl font-bold text-pine dark:text-sage mt-2">₹0</p>
+                            <p id="com-net" class="num-tabular text-xs font-semibold text-olivemuted dark:text-stonemuted mt-1">Net: +₹0</p>
+                        </div>
+                        <div class="card-lift bg-white dark:bg-graphite rounded-2xl hairline p-5">
                             <p class="text-xs font-bold uppercase tracking-wider text-brass dark:text-gold">Colleagues' Cars</p>
                             <p id="com-col" class="num-tabular text-2xl sm:text-3xl font-bold text-brass dark:text-gold mt-2">0</p>
                         </div>
-                        <div class="card-lift bg-white dark:bg-graphite rounded-2xl hairline p-5">
+                        <div class="card-lift bg-white dark:bg-graphite rounded-2xl hairline p-5 col-span-2 lg:col-span-1">
                             <p class="text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted">Total Auto Fare</p>
                             <p id="com-auto" class="num-tabular text-2xl sm:text-3xl font-bold mt-2">₹0</p>
                         </div>
                     </div>
 
-                    <!-- Fairness Scorecard -->
+                    <!-- Fairness Chart & Driver Scorecard -->
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                         <div class="card-lift bg-white dark:bg-graphite rounded-2xl hairline p-5">
                             <h3 class="text-base font-bold">Carpool Fairness Chart</h3>
@@ -485,7 +490,7 @@
                         </div>
                         <div class="card-lift bg-white dark:bg-graphite rounded-2xl hairline p-5">
                             <h3 class="text-base font-bold">Driver Scorecard</h3>
-                            <p class="text-xs text-olivemuted dark:text-stonemuted mb-3">Exact rides & auto fare spent</p>
+                            <p class="text-xs text-olivemuted dark:text-stonemuted mb-3">Exact rides, pool earnings & auto fare spent</p>
                             <div id="commute-scorecard" class="space-y-2.5"></div>
                         </div>
                     </div>
@@ -528,11 +533,11 @@
                     <div class="bg-white dark:bg-graphite rounded-2xl hairline overflow-hidden flex flex-col min-h-[440px]">
                         <div id="jenny-chat" class="flex-1 p-5 space-y-4 overflow-y-auto max-h-[520px]">
                             <div class="bg-chalk dark:bg-graphiteelev rounded-2xl p-4 space-y-3 hairline">
-                                <p class="text-sm sm:text-base leading-relaxed">Hi! I’m <strong>Jenny</strong>. Ask me anything about your expenses, payment modes, commute costs, or savings—or tap a quick prompt:</p>
+                                <p class="text-sm sm:text-base leading-relaxed">Hi! I’m <strong>Jenny</strong>. Ask me anything about your expenses, payment modes, commute costs, pool earnings, or savings—or tap a quick prompt:</p>
                                 <div class="flex flex-wrap gap-2">
                                     <button type="button" class="jenny-chip btn-tactile px-3.5 py-2 rounded-xl bg-white dark:bg-graphite hairline hover:border-pine dark:hover:border-sage text-xs sm:text-sm font-semibold">Where am I overspending?</button>
                                     <button type="button" class="jenny-chip btn-tactile px-3.5 py-2 rounded-xl bg-white dark:bg-graphite hairline hover:border-pine dark:hover:border-sage text-xs sm:text-sm font-semibold">Break down my UPI vs Credit Card spend</button>
-                                    <button type="button" class="jenny-chip btn-tactile px-3.5 py-2 rounded-xl bg-white dark:bg-graphite hairline hover:border-pine dark:hover:border-sage text-xs sm:text-sm font-semibold">How much am I spending on commute?</button>
+                                    <button type="button" class="jenny-chip btn-tactile px-3.5 py-2 rounded-xl bg-white dark:bg-graphite hairline hover:border-pine dark:hover:border-sage text-xs sm:text-sm font-semibold">How much am I earning vs spending on commute?</button>
                                 </div>
                             </div>
                         </div>
@@ -817,6 +822,12 @@
                             <button type="button" id="btn-com-col" class="btn-tactile py-2.5 px-3 rounded-xl hairline bg-chalk dark:bg-graphiteelev font-bold text-sm">Colleague's Car</button>
                         </div>
                     </div>
+                    <div id="com-mine-fields" class="space-y-2 p-4 rounded-xl bg-chalk dark:bg-graphiteelev hairline">
+                        <label for="com-pool-amount" class="block text-xs font-bold text-pine dark:text-sage">Pool Amount Received (₹)</label>
+                        <input id="com-pool-amount" type="number" min="0" step="1" value="0" placeholder="0"
+                            class="num-tabular w-full px-3 py-2 rounded-lg hairline bg-white dark:bg-obsidian text-sm font-bold focus:outline-none focus:ring-2 focus:ring-pine/40 dark:focus:ring-sage/40">
+                        <p class="text-[11px] text-olivemuted dark:text-stonemuted leading-snug">Enter total amount received from colleagues/pool riders for this trip (optional).</p>
+                    </div>
                     <div id="com-col-fields" class="hidden space-y-3 p-4 rounded-xl bg-chalk dark:bg-graphiteelev hairline">
                         <div>
                             <label for="com-col-select" class="block text-xs font-bold text-olivemuted dark:text-stonemuted mb-1">Colleague Name</label>
@@ -944,6 +955,8 @@
             getAuth,
             GoogleAuthProvider,
             signInWithPopup,
+            signInWithRedirect,
+            getRedirectResult,
             signOut,
             onAuthStateChanged
         } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
@@ -975,6 +988,7 @@
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const googleProvider = new GoogleAuthProvider();
+        googleProvider.setCustomParameters({ prompt: 'select_account' });
         const db = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
 
         // Primary Root Collections
@@ -994,10 +1008,10 @@
         // 2. CONSTANTS & CATEGORY ICON HELPERS
         // ==========================================
         const TEN_DAYS_MS = 10 * 24 * 60 * 60 * 1000;
-        const now = new Date();
-        const todayISO = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-        const DEFAULT_COMPANIONS = ['Solo', 'Friends', 'Family', 'Colleagues'];
-        const CATEGORY_ICONS = ['⛽', '🍽️', '🛒', '🚗', '☕', '🏠', '💡', '📱', '🎬', '🛍️', '💊', '✈️', '🎓', '🎁', '💼', '🔧', '🏋️', '🧾', '🚕', '🚌', '🍕', '🧁', '🏦', '🏷️'];
+        const nowDate = new Date();
+        const todayISO = `${nowDate.getFullYear()}-${String(nowDate.getMonth() + 1).padStart(2, '0')}-${String(nowDate.getDate()).padStart(2, '0')}`;
+        const DEFAULT_COMPANIONS = ['Solo', 'Family', 'Friends', 'Colleagues', 'Girlfriend'];
+        const CATEGORY_ICONS = ['🏷️', '⛽', '🍽️', '🛒', '☕', '🚗', '🏠', '💡', '🎬', '🛍️', '🏥', '✈️', '📱', '🎁', '📚', '🏋️', '🐾', '💇', '🛠️', '💼', '🧾', '🏦', '🎵', '🎉'];
         const CHART_PALETTE = ['#1A4D3E', '#A8894C', '#3B7A57', '#C9A45C', '#2E5A4C', '#7A8B6F', '#8C6D32', '#5B635D'];
 
         function defaultIconForCategory(name) {
@@ -1005,12 +1019,16 @@
             if (/(fuel|petrol|diesel|gas)/.test(n)) return '⛽';
             if (/(food|dining|lunch|dinner|breakfast|meal|cafe|restaurant|snack)/.test(n)) return '🍽️';
             if (/(grocery|groceries|supermarket|mart|veggie)/.test(n)) return '🛒';
-            if (/(auto|cab|car|commute|travel|uber|ola|rapido|metro|bus)/.test(n)) return '🚗';
             if (/(coffee|tea|chai)/.test(n)) return '☕';
+            if (/(auto|cab|car|commute|travel|uber|ola|rapido|metro|bus)/.test(n)) return '🚗';
             if (/(rent|home|house|maintenance)/.test(n)) return '🏠';
             if (/(bill|electric|electricity|wifi|internet|broadband|utility|water)/.test(n)) return '💡';
+            if (/(movie|cinema|netflix|entertainment)/.test(n)) return '🎬';
             if (/(shop|shopping|clothes|apparel)/.test(n)) return '🛍️';
-            if (/(medical|health|medicine|pharmacy|doctor|hospital)/.test(n)) return '💊';
+            if (/(medical|health|medicine|pharmacy|doctor|hospital)/.test(n)) return '🏥';
+            if (/(flight|trip|vacation|hotel)/.test(n)) return '✈️';
+            if (/(phone|mobile|recharge|sim)/.test(n)) return '📱';
+            if (/(gift|wedding|birthday)/.test(n)) return '🎁';
             return '🏷️';
         }
 
@@ -1124,6 +1142,12 @@
             document.getElementById('confirm-msg').textContent = msg;
             ui.confirmFn = fn;
             openModal('modal-confirm');
+        }
+
+        function showAuthError(msg) {
+            const errBox = document.getElementById('auth-error-box');
+            errBox.textContent = msg;
+            errBox.classList.remove('hidden');
         }
 
         function setCloudStatus(ok, text, errMsg = '') {
@@ -1695,29 +1719,49 @@
             const mine = list.filter(c => c.carType === 'mine').length;
             const col = list.filter(c => c.carType === 'colleague').length;
             const auto = list.reduce((s, c) => s + (Number(c.autoFare) || 0), 0);
+            const poolReceived = list
+                .filter(c => c.carType === 'mine')
+                .reduce((s, c) => s + (Number(c.poolAmount) || 0), 0);
+            const netBalance = poolReceived - auto;
 
             document.getElementById('com-total').textContent = list.length;
             document.getElementById('com-mine').textContent = mine;
+            document.getElementById('com-pool').textContent = formatINR(poolReceived);
+            const netEl = document.getElementById('com-net');
+            netEl.textContent = `Net: ${netBalance >= 0 ? '+' : '-'}${formatINR(Math.abs(netBalance))}`;
+            netEl.className = netBalance >= 0
+                ? 'num-tabular text-xs font-semibold text-pine dark:text-sage mt-1'
+                : 'num-tabular text-xs font-semibold text-bronze dark:text-ochre mt-1';
             document.getElementById('com-col').textContent = col;
             document.getElementById('com-auto').textContent = formatINR(auto);
 
-            const drivers = { 'My Car': { trips: mine, auto: 0 } };
+            const drivers = { 'My Car': { trips: mine, auto: 0, pool: poolReceived } };
             list.filter(c => c.carType === 'colleague').forEach(c => {
                 const name = c.colleagueName || 'Colleague';
-                if (!drivers[name]) drivers[name] = { trips: 0, auto: 0 };
+                if (!drivers[name]) drivers[name] = { trips: 0, auto: 0, pool: 0 };
                 drivers[name].trips++;
                 drivers[name].auto += Number(c.autoFare) || 0;
             });
 
-            document.getElementById('commute-scorecard').innerHTML = Object.entries(drivers).map(([name, info]) => `
-                <div class="flex items-center justify-between p-3 rounded-xl bg-chalk dark:bg-graphiteelev hairline">
-                    <div>
-                        <p class="text-sm font-bold">${name === 'My Car' ? 'My Car' : `${esc(name)}'s Car`}</p>
-                        ${info.auto > 0 ? `<p class="num-tabular text-xs text-olivemuted dark:text-stonemuted">Auto Fare: ${formatINR(info.auto)}</p>` : ''}
+            document.getElementById('commute-scorecard').innerHTML = Object.entries(drivers).map(([name, info]) => {
+                const avgPool = info.trips > 0 ? info.pool / info.trips : 0;
+                const detailHtml = name === 'My Car'
+                    ? (info.pool > 0
+                        ? `<p class="num-tabular text-xs font-semibold text-pine dark:text-sage">Pool Received: ${formatINR(info.pool)} · Avg ${formatINR(avgPool)}/trip</p>`
+                        : '')
+                    : (info.auto > 0
+                        ? `<p class="num-tabular text-xs text-olivemuted dark:text-stonemuted">Auto Fare: ${formatINR(info.auto)}</p>`
+                        : '');
+                return `
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-chalk dark:bg-graphiteelev hairline">
+                        <div>
+                            <p class="text-sm font-bold">${name === 'My Car' ? 'My Car' : `${esc(name)}'s Car`}</p>
+                            ${detailHtml}
+                        </div>
+                        <span class="num-tabular px-3 py-1 rounded-lg bg-white dark:bg-graphite hairline text-xs font-bold">${info.trips} trips</span>
                     </div>
-                    <span class="num-tabular px-3 py-1 rounded-lg bg-white dark:bg-graphite hairline text-xs font-bold">${info.trips} trips</span>
-                </div>
-            `).join('');
+                `;
+            }).join('');
 
             const isDark = document.documentElement.classList.contains('dark');
             const txtColor = isDark ? '#919A93' : '#5B635D';
@@ -1753,6 +1797,7 @@
                         ${c.note ? `<p class="text-sm mt-1">${esc(c.note)}</p>` : ''}
                     </div>
                     <div class="flex items-center gap-3">
+                        ${(c.carType === 'mine' && Number(c.poolAmount) > 0) ? `<span class="num-tabular px-2.5 py-0.5 rounded-md bg-pine/10 dark:bg-sage/15 text-pine dark:text-sage text-xs font-bold">Pool: +${formatINR(c.poolAmount)}</span>` : ''}
                         ${Number(c.autoFare) > 0 ? `<span class="num-tabular text-xs font-bold">Auto: ${formatINR(c.autoFare)}</span>` : ''}
                         <button type="button" data-del-com="${c.id}" class="btn-del-com btn-tactile px-2.5 py-1 rounded-lg hairline text-bronze dark:text-ochre text-xs font-bold">Delete</button>
                     </div>
@@ -1858,6 +1903,10 @@
                 catTotals[c] = (catTotals[c] || 0) + (Number(e.amount) || 0);
                 modeTotals[m] = (modeTotals[m] || 0) + (Number(e.amount) || 0);
             });
+            const totalAutoFare = state.commutes.reduce((s, c) => s + (Number(c.autoFare) || 0), 0);
+            const totalPoolReceived = state.commutes
+                .filter(c => c.carType === 'mine')
+                .reduce((s, c) => s + (Number(c.poolAmount) || 0), 0);
             return JSON.stringify({
                 currency: 'INR (₹)',
                 totalExpenses: state.expenses.length,
@@ -1867,7 +1916,9 @@
                 commute: {
                     myCar: state.commutes.filter(c => c.carType === 'mine').length,
                     colleagueCar: state.commutes.filter(c => c.carType === 'colleague').length,
-                    totalAutoFare: state.commutes.reduce((s, c) => s + (Number(c.autoFare) || 0), 0)
+                    totalAutoFare,
+                    totalPoolReceived,
+                    netCommuteBalance: totalPoolReceived - totalAutoFare
                 },
                 recentExpenses: state.expenses.slice(0, 20).map(e => ({
                     date: e.date,
@@ -2016,6 +2067,7 @@
             document.getElementById('btn-com-col').className = type === 'colleague'
                 ? 'btn-tactile py-2.5 px-3 rounded-xl border-2 border-brass dark:border-gold bg-brass/15 dark:bg-gold/15 text-brass dark:text-gold font-bold text-sm'
                 : 'btn-tactile py-2.5 px-3 rounded-xl hairline bg-chalk dark:bg-graphiteelev font-bold text-sm';
+            document.getElementById('com-mine-fields').classList.toggle('hidden', type !== 'mine');
             document.getElementById('com-col-fields').classList.toggle('hidden', type !== 'colleague');
         }
 
@@ -2046,7 +2098,7 @@
         }
 
         function bindEvents() {
-            // Google Sign-In & Sign-Out
+            // Google Sign-In (Popup with automatic Redirect fallback)
             document.getElementById('btn-google-signin').addEventListener('click', async () => {
                 const btn = document.getElementById('btn-google-signin');
                 const errBox = document.getElementById('auth-error-box');
@@ -2055,18 +2107,25 @@
                 btn.disabled = true;
                 btn.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i><span>Signing in...</span>`;
                 lucide.createIcons();
+
                 try {
                     await signInWithPopup(auth, googleProvider);
                 } catch (err) {
                     console.error('Google Sign-In error:', err);
-                    let msg = (err && err.message) ? err.message : 'Sign-in failed. Make sure Google Sign-In is enabled in Firebase Authentication and your domain is authorized.';
-                    if (err && err.code === 'auth/popup-blocked') {
-                        msg = 'Popup was blocked by your browser. Please allow popups for this site and try again.';
-                    } else if (err && err.code === 'auth/popup-closed-by-user') {
-                        msg = 'Sign-in popup was closed before completing sign-in.';
+                    const code = err && err.code ? err.code : '';
+                    if (code === 'auth/popup-blocked' || code === 'auth/cancelled-popup-request') {
+                        showAuthError('Popup was blocked by your browser. Redirecting to Google Sign-In...');
+                        try {
+                            await signInWithRedirect(auth, googleProvider);
+                            return;
+                        } catch (redirErr) {
+                            showAuthError((redirErr && redirErr.message) ? redirErr.message : 'Redirect sign-in failed.');
+                        }
+                    } else if (code === 'auth/popup-closed-by-user') {
+                        showAuthError('Sign-in popup was closed before completing sign-in.');
+                    } else {
+                        showAuthError((err && err.message) ? err.message : 'Sign-in failed. Make sure Google Sign-In is enabled in Firebase Authentication and your domain is authorized.');
                     }
-                    errBox.textContent = msg;
-                    errBox.classList.remove('hidden');
                 } finally {
                     btn.disabled = false;
                     btn.innerHTML = origHtml;
@@ -2384,6 +2443,7 @@
             document.getElementById('commute-period').addEventListener('change', e => { ui.comPeriod = e.target.value; renderCommute(); });
             document.getElementById('btn-add-commute').addEventListener('click', () => {
                 document.getElementById('com-date').value = todayISO;
+                document.getElementById('com-pool-amount').value = '0';
                 document.getElementById('com-auto-fare').value = '0';
                 document.getElementById('com-note').value = '';
                 document.getElementById('com-log-exp').checked = false;
@@ -2411,9 +2471,19 @@
                 const date = document.getElementById('com-date').value;
                 const colleagueName = ui.comCarType === 'colleague' ? document.getElementById('com-col-select').value : '';
                 const autoFare = ui.comCarType === 'colleague' ? (parseFloat(document.getElementById('com-auto-fare').value) || 0) : 0;
+                const poolAmount = ui.comCarType === 'mine' ? (parseFloat(document.getElementById('com-pool-amount').value) || 0) : 0;
                 const note = document.getElementById('com-note').value.trim();
                 closeModal('modal-commute');
-                await addDoc(COL_COMMUTES, { date, carType: ui.comCarType, colleagueName, autoFare, note });
+
+                await addDoc(COL_COMMUTES, {
+                    date,
+                    carType: ui.comCarType,
+                    colleagueName,
+                    autoFare,
+                    poolAmount,
+                    note
+                });
+
                 if (ui.comCarType === 'colleague' && autoFare > 0 && document.getElementById('com-log-exp').checked) {
                     const catId = document.getElementById('com-exp-cat').value;
                     if (catId) {
@@ -2638,6 +2708,12 @@
             applyTheme(state.theme);
             bindEvents();
             lucide.createIcons();
+
+            // Catch any redirect sign-in errors cleanly
+            getRedirectResult(auth).catch((err) => {
+                console.error('Redirect Sign-In error:', err);
+                showAuthError((err && err.message) ? err.message : 'Google Sign-In redirect failed.');
+            });
 
             onAuthStateChanged(auth, (user) => {
                 const authGate = document.getElementById('auth-gate');
