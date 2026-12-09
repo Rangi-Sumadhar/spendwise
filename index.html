@@ -396,24 +396,24 @@
                                 </div>
                             </div>
 
-                            <details class="rounded-xl hairline bg-chalk/50 dark:bg-obsidian/40 px-4 py-2.5">
-                                <summary class="text-xs font-bold text-olivemuted dark:text-stonemuted cursor-pointer select-none">View Day-by-Day Carryover Ledger</summary>
-                                <div class="mt-3 overflow-x-auto">
-                                    <table class="w-full text-left text-xs">
-                                        <thead>
-                                            <tr class="border-b border-stoneborder dark:border-darkborder text-olivemuted dark:text-stonemuted">
-                                                <th class="py-1.5 pr-3 font-bold">Date</th>
-                                                <th class="py-1.5 px-2 font-bold">Base</th>
-                                                <th class="py-1.5 px-2 font-bold">Carry In</th>
-                                                <th class="py-1.5 px-2 font-bold">Available</th>
-                                                <th class="py-1.5 px-2 font-bold">Spent</th>
-                                                <th class="py-1.5 pl-2 font-bold text-right">Carry Out</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="budget-ledger-body" class="divide-y divide-stoneborder/60 dark:divide-darkborder/60 num-tabular"></tbody>
-                                    </table>
+                        <div class="card-lift bg-white dark:bg-graphite rounded-2xl hairline p-5 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between gap-2">
+                                    <p class="text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted">Daily Average</p>
+                                    <div class="inline-flex items-center p-0.5 rounded-lg bg-chalk dark:bg-obsidian hairline text-[10px] font-bold">
+                                        <button type="button" data-avg-mode="active" class="avg-mode-btn px-2 py-0.5 rounded-md bg-white dark:bg-graphiteelev text-pine dark:text-sage shadow-sm">Spent Day</button>
+                                        <button type="button" data-avg-mode="30" class="avg-mode-btn px-2 py-0.5 rounded-md text-olivemuted dark:text-stonemuted">÷ 30</button>
+                                    </div>
                                 </div>
-                            </details>
+                                <p id="kpi-avg" class="num-tabular text-2xl sm:text-3xl font-bold mt-2">₹0</p>
+                                <p id="kpi-avg-sub" class="text-xs font-medium text-olivemuted dark:text-stonemuted mt-0.5">Per active spending day</p>
+                                <p id="kpi-uncontrolled-pace" class="num-tabular text-[11px] font-semibold text-bronze dark:text-ochre mt-1.5">If uncontrolled: ₹0/mo</p>
+                            </div>
+                            <button id="btn-open-budget-modal" type="button"
+                                class="btn-tactile mt-3 pt-2 border-t border-stoneborder dark:border-darkborder w-full flex items-center justify-between text-xs font-bold text-pine dark:text-sage hover:underline">
+                                <span id="kpi-budget-link-label">Budget & Carryover</span>
+                                <i data-lucide="arrow-right" class="w-3.5 h-3.5 shrink-0"></i>
+                            </button>
                         </div>
                     </div>
 
@@ -530,14 +530,14 @@
                                 <option value="all">All Time</option>
                             </select>
                             <button id="btn-add-commute" type="button" class="btn-tactile inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-pine hover:bg-pinehover dark:bg-sage dark:hover:bg-sagehover text-white dark:text-obsidian text-sm font-bold shadow-sm">
-                    <!-- 6 Commute KPIs -->
-                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-                        <div class="card-lift bg-white dark:bg-graphite rounded-2xl hairline p-5">
-                            <p class="text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted">Office Trips</p>
-                            <p id="com-total" class="num-tabular text-2xl sm:text-3xl font-bold mt-2">0</p>
-                            <p id="com-total-sub" class="num-tabular text-xs font-semibold text-olivemuted dark:text-stonemuted mt-1">0 days logged</p>
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                                <span>Log Trip</span>
+                            </button>
                         </div>
-                        <div class="card-lift bg-white dark:bg-graphite rounded-2xl hairline p-5">
+                    </div>
+
+                    <!-- 6 Commute KPIs -->
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
                             <p class="text-xs font-bold uppercase tracking-wider text-pine dark:text-sage">My Car</p>
                             <p id="com-mine" class="num-tabular text-2xl sm:text-3xl font-bold text-pine dark:text-sage mt-2">0</p>
                         </div>
@@ -1118,6 +1118,103 @@
             </div>
         </div>
 
+        <!-- 4C. DAILY BUDGET & CARRYOVER MODAL -->
+        <div id="modal-budget" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-obsidian/65 backdrop-blur-sm">
+            <div class="modal-panel bg-white dark:bg-graphite rounded-2xl hairline shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
+                <div class="px-6 py-4 border-b border-stoneborder dark:border-darkborder flex items-center justify-between shrink-0">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-xl font-extrabold">Daily Budget & Carryover</h3>
+                            <span id="budget-ref-label" class="px-2 py-0.5 rounded-md bg-chalk dark:bg-graphiteelev hairline text-[11px] font-bold text-olivemuted dark:text-stonemuted">Today</span>
+                        </div>
+                        <p class="text-xs text-olivemuted dark:text-stonemuted mt-0.5">Track daily savings, extra spend, carryover, and your uncontrolled spending pace.</p>
+                    </div>
+                    <button type="button" data-close="modal-budget" class="p-1.5 rounded-lg text-olivemuted dark:text-stonemuted hover:bg-chalk dark:hover:bg-graphiteelev"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+
+                <div class="p-6 space-y-5 overflow-y-auto">
+                    <!-- Uncontrolled Spending Pace Forecast (Independent of Set Budget) -->
+                    <div class="p-4 rounded-xl bg-bronze/10 dark:bg-ochre/15 border border-bronze/30 dark:border-ochre/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="space-y-0.5">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-bronze dark:text-ochre">Uncontrolled Spending Forecast (Actual Pace)</p>
+                            <p id="forecast-summary" class="text-xs font-medium text-charcoal dark:text-offwhite">Based on your current spending so far this month.</p>
+                        </div>
+                        <div class="sm:text-right shrink-0">
+                            <p id="forecast-projected-mo" class="num-tabular text-xl font-extrabold text-bronze dark:text-ochre">₹0</p>
+                            <p id="forecast-daily-pace" class="num-tabular text-[11px] font-semibold text-olivemuted dark:text-stonemuted">₹0/day current pace</p>
+                        </div>
+                    </div>
+
+                    <!-- Set Per-Day Budget Form -->
+                    <form id="form-daily-budget" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-chalk/70 dark:bg-graphiteelev/60 hairline">
+                        <div>
+                            <label for="input-daily-budget" class="block text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted">Set Per-Day Budget (₹)</label>
+                            <p class="text-[11px] text-olivemuted dark:text-stonemuted mt-0.5">Includes fuel, food, and all daily expenses.</p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <div class="relative">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-olivemuted dark:text-stonemuted">₹</span>
+                                <input id="input-daily-budget" type="number" min="0" step="10" placeholder="e.g., 500"
+                                    class="num-tabular w-32 pl-7 pr-3 py-2 rounded-xl hairline bg-white dark:bg-obsidian text-sm font-bold focus:outline-none focus:ring-2 focus:ring-pine/40 dark:focus:ring-sage/40">
+                            </div>
+                            <button type="submit" class="btn-tactile px-4 py-2 rounded-xl bg-pine hover:bg-pinehover dark:bg-sage dark:hover:bg-sagehover text-white dark:text-obsidian text-xs font-bold">Save</button>
+                        </div>
+                    </form>
+
+                    <div id="budget-empty-msg" class="p-4 rounded-xl bg-chalk/70 dark:bg-obsidian/40 hairline text-xs font-medium text-olivemuted dark:text-stonemuted">
+                        Enter a per-day budget above (for example, <strong>₹500</strong>) to see how much you saved or overspent each day and how your balance carries forward.
+                    </div>
+
+                    <div id="budget-stats-wrap" class="hidden space-y-4">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <div class="p-3.5 rounded-xl bg-chalk/70 dark:bg-graphiteelev/60 hairline">
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted">Carryover In</p>
+                                <p id="budget-carry-in" class="num-tabular text-lg font-bold mt-1">₹0</p>
+                                <p class="text-[11px] text-olivemuted dark:text-stonemuted mt-0.5">From previous days</p>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-pine/10 dark:bg-sage/15 border border-pine/20 dark:border-sage/25">
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-pine dark:text-sage">Available Budget</p>
+                                <p id="budget-available" class="num-tabular text-lg font-bold text-pine dark:text-sage mt-1">₹0</p>
+                                <p id="budget-formula" class="num-tabular text-[11px] text-olivemuted dark:text-stonemuted mt-0.5">Base + Carryover</p>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-chalk/70 dark:bg-graphiteelev/60 hairline">
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted">Spent on Day</p>
+                                <p id="budget-spent-day" class="num-tabular text-lg font-bold mt-1">₹0</p>
+                                <p id="budget-day-result" class="num-tabular text-[11px] font-bold mt-0.5">On budget</p>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-chalk/70 dark:bg-graphiteelev/60 hairline">
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted">Carries to Next Day</p>
+                                <p id="budget-carry-out" class="num-tabular text-lg font-bold mt-1">₹0</p>
+                                <p id="budget-next-preview" class="num-tabular text-[11px] text-olivemuted dark:text-stonemuted mt-0.5">Next day: ₹0</p>
+                            </div>
+                        </div>
+
+                        <!-- Day-by-Day Savings / Extra Spend Ledger -->
+                        <div class="rounded-xl hairline bg-chalk/40 dark:bg-obsidian/40 overflow-hidden">
+                            <div class="px-4 py-2.5 border-b border-stoneborder dark:border-darkborder flex items-center justify-between">
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted">Day-by-Day Savings & Extra Spend</h4>
+                                <span id="budget-month-net" class="num-tabular text-xs font-bold"></span>
+                            </div>
+                            <div class="overflow-x-auto max-h-64 overflow-y-auto">
+                                <table class="w-full text-left text-xs">
+                                    <thead class="sticky top-0 bg-chalk dark:bg-graphiteelev">
+                                        <tr class="border-b border-stoneborder dark:border-darkborder text-olivemuted dark:text-stonemuted">
+                                            <th class="py-2 pl-4 pr-2 font-bold">Date</th>
+                                            <th class="py-2 px-2 font-bold">Available</th>
+                                            <th class="py-2 px-2 font-bold">Spent</th>
+                                            <th class="py-2 px-2 font-bold">Saved / Extra</th>
+                                            <th class="py-2 pl-2 pr-4 font-bold text-right">Carry Out</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="budget-ledger-body" class="divide-y divide-stoneborder/60 dark:divide-darkborder/60 num-tabular"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- 5. CONFIRMATION MODAL (DARK BRONZE / OCHRE — NO RED) -->
         <div id="modal-confirm" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-obsidian/65 backdrop-blur-sm">
             <div class="modal-panel bg-white dark:bg-graphite rounded-2xl hairline shadow-2xl w-full max-w-sm p-6 space-y-4">
@@ -1255,6 +1352,7 @@
             selectedDate: todayISO,
             selectedMonth: todayISO.slice(0, 7),
             selectedYear: todayISO.slice(0, 4),
+            avgMode: 'active',
             subtab: 'expenses',
             search: '',
             filterCat: 'All',
@@ -1760,8 +1858,19 @@
             document.getElementById('kpi-top-cat-amt').textContent = sortedCats.length ? formatINR(sortedCats[0][1]) : 'No data yet';
 
             const uniqueDays = new Set(periodList.map(e => e.date)).size;
-            document.getElementById('kpi-avg').textContent = formatINR(uniqueDays ? total / uniqueDays : 0);
-            document.getElementById('kpi-avg-30').textContent = `÷30 Budget Avg: ${formatINR(total / 30)}/day`;
+            const activeAvg = uniqueDays ? total / uniqueDays : 0;
+            const thirtyAvg = total / 30;
+            const is30 = ui.avgMode === '30';
+
+            document.getElementById('kpi-avg').textContent = formatINR(is30 ? thirtyAvg : activeAvg);
+            document.getElementById('kpi-avg-sub').textContent = is30 ? 'Total spent ÷ 30 days' : `Per spent day (${uniqueDays} ${uniqueDays === 1 ? 'day' : 'days'})`;
+
+            document.querySelectorAll('.avg-mode-btn').forEach(btn => {
+                const active = btn.dataset.avgMode === ui.avgMode;
+                btn.className = active
+                    ? 'avg-mode-btn px-2 py-0.5 rounded-md bg-white dark:bg-graphiteelev text-pine dark:text-sage shadow-sm'
+                    : 'avg-mode-btn px-2 py-0.5 rounded-md text-olivemuted dark:text-stonemuted hover:text-charcoal dark:hover:text-offwhite';
+            });
 
             renderBudgetTracker();
 
@@ -1902,21 +2011,44 @@
             renderLent();
         }
 
+        function computeUncontrolledForecast() {
+            let refDateISO = todayISO;
+            if (ui.viewMode === 'daily') {
+                refDateISO = ui.selectedDate || todayISO;
+            } else if (ui.viewMode === 'monthly' && ui.selectedMonth) {
+                if (ui.selectedMonth === todayISO.slice(0, 7)) {
+                    refDateISO = todayISO;
+                } else {
+                    const [y, m] = ui.selectedMonth.split('-').map(Number);
+                    const lastDay = new Date(y, m, 0).getDate();
+                    refDateISO = `${y}-${String(m).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
+                }
+            }
+
+            const ym = refDateISO.slice(0, 7);
+            const [y, m] = ym.split('-').map(Number);
+            const daysInMonth = new Date(y, m, 0).getDate();
+            const daysElapsed = Math.max(1, Number(refDateISO.split('-')[2]) || 1);
+
+            const monthTotal = state.expenses
+                .filter(e => e.date && e.date.startsWith(ym))
+                .reduce((s, e) => s + (Number(e.amount) || 0), 0);
+
+            const dailyPace = monthTotal / daysElapsed;
+            const projectedMonthTotal = dailyPace * daysInMonth;
+
+            return { ym, refDateISO, daysInMonth, daysElapsed, monthTotal, dailyPace, projectedMonthTotal };
+        }
+
         function computeBudgetRollover() {
             const base = Number(state.dailyBudget) || 0;
             if (base <= 0) return null;
 
-            let refDateISO = todayISO;
-            if (ui.viewMode === 'daily') {
-                refDateISO = ui.selectedDate || todayISO;
-            } else if (ui.viewMode === 'monthly' && ui.selectedMonth && ui.selectedMonth !== todayISO.slice(0, 7)) {
-                const [y, m] = ui.selectedMonth.split('-').map(Number);
-                const lastDay = new Date(y, m, 0).getDate();
-                refDateISO = `${y}-${String(m).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
-            }
+            const forecast = computeUncontrolledForecast();
+            const refDateISO = forecast.refDateISO;
+            const ym = forecast.ym;
+            const refDay = forecast.daysElapsed;
 
-            const ym = refDateISO.slice(0, 7);
-            const refDay = Number(refDateISO.split('-')[2]) || 1;
             const spentByDate = {};
             state.expenses.forEach(e => {
                 if (e.date && e.date.startsWith(ym)) {
@@ -1930,8 +2062,9 @@
                 const iso = `${ym}-${String(d).padStart(2, '0')}`;
                 const spent = spentByDate[iso] || 0;
                 const available = base + carryIn;
+                const dayDiff = base - spent; // +ve = saved vs daily budget, -ve = extra spent over daily budget
                 const carryOut = available - spent;
-                rows.push({ iso, base, carryIn, available, spent, carryOut });
+                rows.push({ iso, base, carryIn, available, spent, dayDiff, carryOut });
                 carryIn = carryOut;
             }
 
@@ -1944,12 +2077,37 @@
         }
 
         function renderBudgetTracker() {
+            const forecast = computeUncontrolledForecast();
+
+            // 1. Update Uncontrolled Pace line inside the Daily Average KPI card
+            const kpiPaceEl = document.getElementById('kpi-uncontrolled-pace');
+            if (kpiPaceEl) {
+                kpiPaceEl.textContent = forecast.monthTotal > 0
+                    ? `Uncontrolled pace: ${formatINR(forecast.projectedMonthTotal)}/mo`
+                    : `Uncontrolled pace: ₹0/mo`;
+            }
+
+            // 2. Update Uncontrolled Forecast Banner inside the Budget Modal
+            const projEl = document.getElementById('forecast-projected-mo');
+            const paceEl = document.getElementById('forecast-daily-pace');
+            const sumEl = document.getElementById('forecast-summary');
+            if (projEl && paceEl && sumEl) {
+                projEl.textContent = formatINR(forecast.projectedMonthTotal);
+                paceEl.textContent = `${formatINR(forecast.dailyPace)}/day actual pace`;
+                sumEl.textContent = forecast.monthTotal > 0
+                    ? `You've spent ${formatINR(forecast.monthTotal)} in ${forecast.daysElapsed} ${forecast.daysElapsed === 1 ? 'day' : 'days'} (${formatMonth(forecast.ym)}). If not controlled, you will reach ${formatINR(forecast.projectedMonthTotal)} by month-end.`
+                    : `No spending recorded yet for ${formatMonth(forecast.ym)}.`;
+            }
+
+            // 3. Update Budget & Carryover Link Label on the KPI card + Modal Stats
+            const linkLabel = document.getElementById('kpi-budget-link-label');
             const emptyEl = document.getElementById('budget-empty-msg');
             const statsEl = document.getElementById('budget-stats-wrap');
             const refBadge = document.getElementById('budget-ref-label');
 
             const data = computeBudgetRollover();
             if (!data) {
+                if (linkLabel) linkLabel.textContent = 'Set Daily Budget & Carryover';
                 refBadge.textContent = 'Not Set';
                 emptyEl.classList.remove('hidden');
                 statsEl.classList.add('hidden');
@@ -1962,6 +2120,10 @@
             const c = data.current;
             const signFmt = (val) => `${val > 0 ? '+' : val < 0 ? '-' : ''}${formatINR(Math.abs(val))}`;
 
+            if (linkLabel) {
+                linkLabel.textContent = `Budget ${formatINR(data.base)}/d · Carry ${signFmt(c.carryOut)}`;
+            }
+
             refBadge.textContent = data.refDateISO === todayISO ? `Today · ${formatDate(data.refDateISO)}` : formatDate(data.refDateISO);
 
             const carryInEl = document.getElementById('budget-carry-in');
@@ -1972,7 +2134,17 @@
             document.getElementById('budget-formula').textContent = `${formatINR(c.base)} ${c.carryIn >= 0 ? '+' : '-'} ${formatINR(Math.abs(c.carryIn))}`;
 
             document.getElementById('budget-spent-day').textContent = formatINR(c.spent);
-            document.getElementById('budget-day-label').textContent = formatDate(data.refDateISO);
+            const dayResultEl = document.getElementById('budget-day-result');
+            if (c.dayDiff > 0) {
+                dayResultEl.textContent = `Saved ${formatINR(c.dayDiff)}`;
+                dayResultEl.className = 'num-tabular text-[11px] font-bold text-pine dark:text-sage mt-0.5';
+            } else if (c.dayDiff < 0) {
+                dayResultEl.textContent = `Extra ${formatINR(Math.abs(c.dayDiff))}`;
+                dayResultEl.className = 'num-tabular text-[11px] font-bold text-bronze dark:text-ochre mt-0.5';
+            } else {
+                dayResultEl.textContent = 'Exact budget';
+                dayResultEl.className = 'num-tabular text-[11px] font-bold text-olivemuted dark:text-stonemuted mt-0.5';
+            }
 
             const carryOutEl = document.getElementById('budget-carry-out');
             carryOutEl.textContent = signFmt(c.carryOut);
@@ -1980,17 +2152,29 @@
 
             document.getElementById('budget-next-preview').textContent = `Next day total: ${formatINR(data.base + c.carryOut)}`;
 
+            const netEl = document.getElementById('budget-month-net');
+            if (netEl) {
+                netEl.textContent = c.carryOut >= 0 ? `Net Saved: +${formatINR(c.carryOut)}` : `Net Extra: -${formatINR(Math.abs(c.carryOut))}`;
+                netEl.className = `num-tabular text-xs font-bold ${c.carryOut >= 0 ? 'text-pine dark:text-sage' : 'text-bronze dark:text-ochre'}`;
+            }
+
             const tbody = document.getElementById('budget-ledger-body');
-            tbody.innerHTML = [...data.rows].reverse().map(r => `
-                <tr>
-                    <td class="py-1.5 pr-3 font-semibold">${formatDate(r.iso)}</td>
-                    <td class="py-1.5 px-2">${formatINR(r.base)}</td>
-                    <td class="py-1.5 px-2 ${r.carryIn >= 0 ? 'text-pine dark:text-sage' : 'text-bronze dark:text-ochre'}">${signFmt(r.carryIn)}</td>
-                    <td class="py-1.5 px-2 font-bold">${formatINR(r.available)}</td>
-                    <td class="py-1.5 px-2">${formatINR(r.spent)}</td>
-                    <td class="py-1.5 pl-2 text-right font-bold ${r.carryOut >= 0 ? 'text-pine dark:text-sage' : 'text-bronze dark:text-ochre'}">${signFmt(r.carryOut)}</td>
-                </tr>
-            `).join('');
+            tbody.innerHTML = [...data.rows].reverse().map(r => {
+                const diffBadge = r.dayDiff > 0
+                    ? `<span class="px-2 py-0.5 rounded bg-pine/10 dark:bg-sage/15 text-pine dark:text-sage font-bold">Saved ${formatINR(r.dayDiff)}</span>`
+                    : r.dayDiff < 0
+                        ? `<span class="px-2 py-0.5 rounded bg-bronze/15 dark:bg-ochre/15 text-bronze dark:text-ochre font-bold">Extra ${formatINR(Math.abs(r.dayDiff))}</span>`
+                        : `<span class="text-olivemuted dark:text-stonemuted font-semibold">Exact</span>`;
+                return `
+                    <tr>
+                        <td class="py-2 pl-4 pr-2 font-semibold whitespace-nowrap">${formatDate(r.iso)}</td>
+                        <td class="py-2 px-2 font-bold">${formatINR(r.available)}</td>
+                        <td class="py-2 px-2">${formatINR(r.spent)}</td>
+                        <td class="py-2 px-2 whitespace-nowrap">${diffBadge}</td>
+                        <td class="py-2 pl-2 pr-4 text-right font-bold ${r.carryOut >= 0 ? 'text-pine dark:text-sage' : 'text-bronze dark:text-ochre'}">${signFmt(r.carryOut)}</td>
+                    </tr>
+                `;
+            }).join('');
         }
 
         function renderLent() {
@@ -2781,6 +2965,19 @@
             document.getElementById('picker-yearly').addEventListener('change', e => { ui.selectedYear = e.target.value; renderAll(); });
             document.getElementById('btn-period-prev').addEventListener('click', () => shiftPeriod(-1));
             document.getElementById('btn-period-next').addEventListener('click', () => shiftPeriod(1));
+
+            // Daily Average Switcher (Spent Day vs ÷ 30) & Open Budget Modal
+            document.querySelectorAll('.avg-mode-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    ui.avgMode = btn.dataset.avgMode;
+                    renderDashboard();
+                });
+            });
+            document.getElementById('btn-open-budget-modal').addEventListener('click', () => {
+                renderBudgetTracker();
+                openModal('modal-budget');
+                lucide.createIcons();
+            });
 
             // Save Daily Budget (synced to Firestore settings/config)
             document.getElementById('form-daily-budget').addEventListener('submit', async e => {
