@@ -344,6 +344,76 @@
                             </div>
                             <p id="kpi-avg" class="num-tabular text-2xl sm:text-3xl font-bold mt-2.5">₹0</p>
                             <p class="text-xs font-medium text-olivemuted dark:text-stonemuted mt-1">Per active day</p>
+                            <p id="kpi-avg-30" class="num-tabular text-xs font-bold text-pine dark:text-sage mt-1.5 pt-1.5 border-t border-stoneborder dark:border-darkborder">÷30 Budget Avg: ₹0/day</p>
+                        </div>
+                    </div>
+
+                    <!-- DAILY BUDGET & CARRYOVER PLANNER -->
+                    <div class="bg-white dark:bg-graphite rounded-2xl hairline p-5 space-y-4">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h3 class="text-base font-extrabold">Daily Budget & Carryover Planner</h3>
+                                    <span id="budget-ref-label" class="px-2 py-0.5 rounded-md bg-chalk dark:bg-graphiteelev hairline text-[11px] font-bold text-olivemuted dark:text-stonemuted">Today</span>
+                                </div>
+                                <p class="text-xs text-olivemuted dark:text-stonemuted mt-0.5">Unspent daily budget automatically carries forward to the next day (and overspending deducts from it).</p>
+                            </div>
+                            <form id="form-daily-budget" class="flex items-center gap-2 shrink-0">
+                                <div class="relative">
+                                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-olivemuted dark:text-stonemuted">₹</span>
+                                    <input id="input-daily-budget" type="number" min="0" step="10" placeholder="e.g., 500"
+                                        class="num-tabular w-32 pl-7 pr-3 py-2 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-sm font-bold focus:outline-none focus:ring-2 focus:ring-pine/40 dark:focus:ring-sage/40">
+                                </div>
+                                <button type="submit" class="btn-tactile px-4 py-2 rounded-xl bg-pine hover:bg-pinehover dark:bg-sage dark:hover:bg-sagehover text-white dark:text-obsidian text-xs font-bold">Set / Day</button>
+                            </form>
+                        </div>
+
+                        <div id="budget-empty-msg" class="p-4 rounded-xl bg-chalk/70 dark:bg-obsidian/40 hairline text-xs font-medium text-olivemuted dark:text-stonemuted">
+                            Enter your daily budget above (e.g., <strong>₹500</strong>) to track your daily savings and automatic carryover.
+                        </div>
+
+                        <div id="budget-stats-wrap" class="hidden space-y-3">
+                            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                                <div class="p-3.5 rounded-xl bg-chalk/70 dark:bg-graphiteelev/60 hairline">
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted">Carryover In</p>
+                                    <p id="budget-carry-in" class="num-tabular text-lg font-bold mt-1">₹0</p>
+                                    <p class="text-[11px] text-olivemuted dark:text-stonemuted mt-0.5">From previous days</p>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-pine/10 dark:bg-sage/15 border border-pine/20 dark:border-sage/25">
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-pine dark:text-sage">Available Budget</p>
+                                    <p id="budget-available" class="num-tabular text-lg font-bold text-pine dark:text-sage mt-1">₹0</p>
+                                    <p id="budget-formula" class="num-tabular text-[11px] text-olivemuted dark:text-stonemuted mt-0.5">Base + Carryover</p>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-chalk/70 dark:bg-graphiteelev/60 hairline">
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted">Spent on Day</p>
+                                    <p id="budget-spent-day" class="num-tabular text-lg font-bold mt-1">₹0</p>
+                                    <p id="budget-day-label" class="text-[11px] text-olivemuted dark:text-stonemuted mt-0.5">All categories</p>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-chalk/70 dark:bg-graphiteelev/60 hairline">
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted">Carries to Next Day</p>
+                                    <p id="budget-carry-out" class="num-tabular text-lg font-bold mt-1">₹0</p>
+                                    <p id="budget-next-preview" class="num-tabular text-[11px] text-olivemuted dark:text-stonemuted mt-0.5">Next day: ₹0</p>
+                                </div>
+                            </div>
+
+                            <details class="rounded-xl hairline bg-chalk/50 dark:bg-obsidian/40 px-4 py-2.5">
+                                <summary class="text-xs font-bold text-olivemuted dark:text-stonemuted cursor-pointer select-none">View Day-by-Day Carryover Ledger</summary>
+                                <div class="mt-3 overflow-x-auto">
+                                    <table class="w-full text-left text-xs">
+                                        <thead>
+                                            <tr class="border-b border-stoneborder dark:border-darkborder text-olivemuted dark:text-stonemuted">
+                                                <th class="py-1.5 pr-3 font-bold">Date</th>
+                                                <th class="py-1.5 px-2 font-bold">Base</th>
+                                                <th class="py-1.5 px-2 font-bold">Carry In</th>
+                                                <th class="py-1.5 px-2 font-bold">Available</th>
+                                                <th class="py-1.5 px-2 font-bold">Spent</th>
+                                                <th class="py-1.5 pl-2 font-bold text-right">Carry Out</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="budget-ledger-body" class="divide-y divide-stoneborder/60 dark:divide-darkborder/60 num-tabular"></tbody>
+                                    </table>
+                                </div>
+                            </details>
                         </div>
                     </div>
 
@@ -460,17 +530,12 @@
                                 <option value="all">All Time</option>
                             </select>
                             <button id="btn-add-commute" type="button" class="btn-tactile inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-pine hover:bg-pinehover dark:bg-sage dark:hover:bg-sagehover text-white dark:text-obsidian text-sm font-bold shadow-sm">
-                                <i data-lucide="plus" class="w-4 h-4"></i>
-                                <span>Log Trip</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- 5 Commute KPIs -->
-                    <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+                    <!-- 6 Commute KPIs -->
+                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
                         <div class="card-lift bg-white dark:bg-graphite rounded-2xl hairline p-5">
-                            <p class="text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted">Total Trips</p>
+                            <p class="text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted">Office Trips</p>
                             <p id="com-total" class="num-tabular text-2xl sm:text-3xl font-bold mt-2">0</p>
+                            <p id="com-total-sub" class="num-tabular text-xs font-semibold text-olivemuted dark:text-stonemuted mt-1">0 days logged</p>
                         </div>
                         <div class="card-lift bg-white dark:bg-graphite rounded-2xl hairline p-5">
                             <p class="text-xs font-bold uppercase tracking-wider text-pine dark:text-sage">My Car</p>
@@ -482,11 +547,16 @@
                             <p id="com-auto-sub" class="num-tabular text-xs font-semibold text-olivemuted dark:text-stonemuted mt-1">Auto: ₹0</p>
                         </div>
                         <div class="card-lift bg-white dark:bg-graphite rounded-2xl hairline p-5">
+                            <p class="text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted">Work From Home</p>
+                            <p id="com-wfh" class="num-tabular text-2xl sm:text-3xl font-bold mt-2">0</p>
+                            <p class="text-xs font-medium text-olivemuted dark:text-stonemuted mt-1">WFH days</p>
+                        </div>
+                        <div class="card-lift bg-white dark:bg-graphite rounded-2xl hairline p-5">
                             <p class="text-xs font-bold uppercase tracking-wider text-pine dark:text-sage">Pool Received</p>
                             <p id="com-pool" class="num-tabular text-2xl sm:text-3xl font-bold text-pine dark:text-sage mt-2">₹0</p>
                             <p id="com-net" class="num-tabular text-xs font-semibold text-olivemuted dark:text-stonemuted mt-1">Net: +₹0</p>
                         </div>
-                        <div class="card-lift bg-white dark:bg-graphite rounded-2xl hairline p-5 col-span-2 lg:col-span-1">
+                        <div class="card-lift bg-white dark:bg-graphite rounded-2xl hairline p-5">
                             <p class="text-xs font-bold uppercase tracking-wider text-bronze dark:text-ochre">Pending Backlog</p>
                             <p id="com-backlog-count" class="num-tabular text-2xl sm:text-3xl font-bold text-bronze dark:text-ochre mt-2">0</p>
                             <p id="com-backlog-amt" class="num-tabular text-xs font-semibold text-olivemuted dark:text-stonemuted mt-1">Due: ₹0</p>
@@ -838,44 +908,49 @@
                 </div>
                 <form id="form-commute" class="p-6 space-y-4 overflow-y-auto">
                     <input type="hidden" id="com-id">
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div>
-                            <label for="com-date" class="block text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted mb-1.5">Date *</label>
-                            <input id="com-date" type="date" required class="w-full px-3 py-2.5 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-sm font-semibold">
-                        </div>
-                        <div>
-                            <label for="com-from" class="block text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted mb-1.5">Going From *</label>
-                            <input id="com-from" type="text" required placeholder="e.g., Home / A" class="w-full px-3 py-2.5 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-sm font-semibold">
-                        </div>
-                        <div>
-                            <label for="com-to" class="block text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted mb-1.5">Going To *</label>
-                            <input id="com-to" type="text" required placeholder="e.g., Office / B" class="w-full px-3 py-2.5 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-sm font-semibold">
-                        </div>
-                    </div>
 
-                    <!-- Auto Vice-Versa Return Route (Editable if return destination changes) -->
-                    <div class="p-3.5 rounded-xl bg-chalk/70 dark:bg-graphiteelev/60 hairline space-y-2">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-[11px] font-bold uppercase tracking-wider text-brass dark:text-gold">Return Route (Auto Vice-Versa)</span>
-                            <button id="btn-reset-return-route" type="button" class="hidden text-[11px] font-bold text-pine dark:text-sage hover:underline">Reset to Vice-Versa</button>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <label for="com-return-from" class="block text-[11px] font-bold text-olivemuted dark:text-stonemuted mb-1">Return From</label>
-                                <input id="com-return-from" type="text" placeholder="Auto: Going To (B)" class="w-full px-3 py-2 rounded-lg hairline bg-white dark:bg-obsidian text-xs font-semibold">
-                            </div>
-                            <div>
-                                <label for="com-return-to" class="block text-[11px] font-bold text-olivemuted dark:text-stonemuted mb-1">Return To</label>
-                                <input id="com-return-to" type="text" placeholder="Auto: Going From (A)" class="w-full px-3 py-2 rounded-lg hairline bg-white dark:bg-obsidian text-xs font-semibold">
-                            </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted mb-1.5">Commute Type</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" id="btn-com-mine" class="btn-tactile py-2.5 px-2 rounded-xl border-2 border-pine dark:border-sage bg-pine/10 dark:bg-sage/15 text-pine dark:text-sage font-bold text-xs sm:text-sm">My Car</button>
+                            <button type="button" id="btn-com-col" class="btn-tactile py-2.5 px-2 rounded-xl hairline bg-chalk dark:bg-graphiteelev font-bold text-xs sm:text-sm">Colleague's</button>
+                            <button type="button" id="btn-com-wfh" class="btn-tactile py-2.5 px-2 rounded-xl hairline bg-chalk dark:bg-graphiteelev font-bold text-xs sm:text-sm">Work From Home</button>
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted mb-1.5">Whose Car?</label>
-                        <div class="grid grid-cols-2 gap-2.5">
-                            <button type="button" id="btn-com-mine" class="btn-tactile py-2.5 px-3 rounded-xl border-2 border-pine dark:border-sage bg-pine/10 dark:bg-sage/15 text-pine dark:text-sage font-bold text-sm">My Car</button>
-                            <button type="button" id="btn-com-col" class="btn-tactile py-2.5 px-3 rounded-xl hairline bg-chalk dark:bg-graphiteelev font-bold text-sm">Colleague's Car</button>
+                        <label for="com-date" class="block text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted mb-1.5">Date *</label>
+                        <input id="com-date" type="date" required class="w-full px-3 py-2.5 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-sm font-semibold">
+                    </div>
+
+                    <div id="com-route-section" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="com-from" class="block text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted mb-1.5">Going From *</label>
+                                <input id="com-from" type="text" required placeholder="e.g., Home / A" class="w-full px-3 py-2.5 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-sm font-semibold">
+                            </div>
+                            <div>
+                                <label for="com-to" class="block text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted mb-1.5">Going To *</label>
+                                <input id="com-to" type="text" required placeholder="e.g., Office / B" class="w-full px-3 py-2.5 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-sm font-semibold">
+                            </div>
+                        </div>
+
+                        <!-- Auto Vice-Versa Return Route (Editable if return destination changes) -->
+                        <div class="p-3.5 rounded-xl bg-chalk/70 dark:bg-graphiteelev/60 hairline space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-brass dark:text-gold">Return Route (Auto Vice-Versa)</span>
+                                <button id="btn-reset-return-route" type="button" class="hidden text-[11px] font-bold text-pine dark:text-sage hover:underline">Reset to Vice-Versa</button>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="com-return-from" class="block text-[11px] font-bold text-olivemuted dark:text-stonemuted mb-1">Return From</label>
+                                    <input id="com-return-from" type="text" placeholder="Auto: Going To (B)" class="w-full px-3 py-2 rounded-lg hairline bg-white dark:bg-obsidian text-xs font-semibold">
+                                </div>
+                                <div>
+                                    <label for="com-return-to" class="block text-[11px] font-bold text-olivemuted dark:text-stonemuted mb-1">Return To</label>
+                                    <input id="com-return-to" type="text" placeholder="Auto: Going From (A)" class="w-full px-3 py-2 rounded-lg hairline bg-white dark:bg-obsidian text-xs font-semibold">
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -1160,6 +1235,7 @@
         const state = {
             theme: 'light',
             geminiApiKey: '',
+            dailyBudget: 0,
             primaryCategories: [],
             legacyCategories: [],
             categories: [],
@@ -1515,6 +1591,13 @@
                         state.geminiApiKey = data.geminiApiKey;
                         document.getElementById('input-gemini-key').value = state.geminiApiKey;
                     }
+                    if (data.dailyBudget !== undefined) {
+                        state.dailyBudget = Number(data.dailyBudget) || 0;
+                        const bInp = document.getElementById('input-daily-budget');
+                        if (bInp && document.activeElement !== bInp) {
+                            bInp.value = state.dailyBudget > 0 ? String(state.dailyBudget) : '';
+                        }
+                    }
                 }
                 document.getElementById('jenny-key-banner').classList.toggle('hidden', !!state.geminiApiKey);
                 ready.settings = true;
@@ -1678,6 +1761,9 @@
 
             const uniqueDays = new Set(periodList.map(e => e.date)).size;
             document.getElementById('kpi-avg').textContent = formatINR(uniqueDays ? total / uniqueDays : 0);
+            document.getElementById('kpi-avg-30').textContent = `÷30 Budget Avg: ${formatINR(total / 30)}/day`;
+
+            renderBudgetTracker();
 
             const isDark = document.documentElement.classList.contains('dark');
             const txtColor = isDark ? '#919A93' : '#5B635D';
@@ -1816,6 +1902,97 @@
             renderLent();
         }
 
+        function computeBudgetRollover() {
+            const base = Number(state.dailyBudget) || 0;
+            if (base <= 0) return null;
+
+            let refDateISO = todayISO;
+            if (ui.viewMode === 'daily') {
+                refDateISO = ui.selectedDate || todayISO;
+            } else if (ui.viewMode === 'monthly' && ui.selectedMonth && ui.selectedMonth !== todayISO.slice(0, 7)) {
+                const [y, m] = ui.selectedMonth.split('-').map(Number);
+                const lastDay = new Date(y, m, 0).getDate();
+                refDateISO = `${y}-${String(m).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
+            }
+
+            const ym = refDateISO.slice(0, 7);
+            const refDay = Number(refDateISO.split('-')[2]) || 1;
+            const spentByDate = {};
+            state.expenses.forEach(e => {
+                if (e.date && e.date.startsWith(ym)) {
+                    spentByDate[e.date] = (spentByDate[e.date] || 0) + (Number(e.amount) || 0);
+                }
+            });
+
+            let carryIn = 0;
+            const rows = [];
+            for (let d = 1; d <= refDay; d++) {
+                const iso = `${ym}-${String(d).padStart(2, '0')}`;
+                const spent = spentByDate[iso] || 0;
+                const available = base + carryIn;
+                const carryOut = available - spent;
+                rows.push({ iso, base, carryIn, available, spent, carryOut });
+                carryIn = carryOut;
+            }
+
+            return {
+                refDateISO,
+                base,
+                current: rows[rows.length - 1],
+                rows
+            };
+        }
+
+        function renderBudgetTracker() {
+            const emptyEl = document.getElementById('budget-empty-msg');
+            const statsEl = document.getElementById('budget-stats-wrap');
+            const refBadge = document.getElementById('budget-ref-label');
+
+            const data = computeBudgetRollover();
+            if (!data) {
+                refBadge.textContent = 'Not Set';
+                emptyEl.classList.remove('hidden');
+                statsEl.classList.add('hidden');
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+            statsEl.classList.remove('hidden');
+
+            const c = data.current;
+            const signFmt = (val) => `${val > 0 ? '+' : val < 0 ? '-' : ''}${formatINR(Math.abs(val))}`;
+
+            refBadge.textContent = data.refDateISO === todayISO ? `Today · ${formatDate(data.refDateISO)}` : formatDate(data.refDateISO);
+
+            const carryInEl = document.getElementById('budget-carry-in');
+            carryInEl.textContent = signFmt(c.carryIn);
+            carryInEl.className = `num-tabular text-lg font-bold mt-1 ${c.carryIn >= 0 ? 'text-pine dark:text-sage' : 'text-bronze dark:text-ochre'}`;
+
+            document.getElementById('budget-available').textContent = formatINR(c.available);
+            document.getElementById('budget-formula').textContent = `${formatINR(c.base)} ${c.carryIn >= 0 ? '+' : '-'} ${formatINR(Math.abs(c.carryIn))}`;
+
+            document.getElementById('budget-spent-day').textContent = formatINR(c.spent);
+            document.getElementById('budget-day-label').textContent = formatDate(data.refDateISO);
+
+            const carryOutEl = document.getElementById('budget-carry-out');
+            carryOutEl.textContent = signFmt(c.carryOut);
+            carryOutEl.className = `num-tabular text-lg font-bold mt-1 ${c.carryOut >= 0 ? 'text-pine dark:text-sage' : 'text-bronze dark:text-ochre'}`;
+
+            document.getElementById('budget-next-preview').textContent = `Next day total: ${formatINR(data.base + c.carryOut)}`;
+
+            const tbody = document.getElementById('budget-ledger-body');
+            tbody.innerHTML = [...data.rows].reverse().map(r => `
+                <tr>
+                    <td class="py-1.5 pr-3 font-semibold">${formatDate(r.iso)}</td>
+                    <td class="py-1.5 px-2">${formatINR(r.base)}</td>
+                    <td class="py-1.5 px-2 ${r.carryIn >= 0 ? 'text-pine dark:text-sage' : 'text-bronze dark:text-ochre'}">${signFmt(r.carryIn)}</td>
+                    <td class="py-1.5 px-2 font-bold">${formatINR(r.available)}</td>
+                    <td class="py-1.5 px-2">${formatINR(r.spent)}</td>
+                    <td class="py-1.5 pl-2 text-right font-bold ${r.carryOut >= 0 ? 'text-pine dark:text-sage' : 'text-bronze dark:text-ochre'}">${signFmt(r.carryOut)}</td>
+                </tr>
+            `).join('');
+        }
+
         function renderLent() {
             let totalLent = 0, totalRepaid = 0;
             state.lent.forEach(l => {
@@ -1896,6 +2073,8 @@
             const mineList = list.filter(c => c.carType === 'mine');
             const mine = mineList.length;
             const col = list.filter(c => c.carType === 'colleague').length;
+            const wfh = list.filter(c => c.carType === 'wfh').length;
+            const officeTrips = mine + col;
             const auto = list.reduce((s, c) => s + (Number(c.autoFare) || 0), 0);
             const poolReceived = mineList.reduce((s, c) => s + getCommutePoolPaid(c), 0);
             const net = poolReceived - auto;
@@ -1903,9 +2082,11 @@
             const backlog = getAllBacklogItems();
             const backlogAmt = backlog.reduce((s, b) => s + (Number(b.dueAmount) || 0), 0);
 
-            document.getElementById('com-total').textContent = list.length;
+            document.getElementById('com-total').textContent = officeTrips;
+            document.getElementById('com-total-sub').textContent = `${list.length} ${list.length === 1 ? 'day' : 'days'} logged`;
             document.getElementById('com-mine').textContent = mine;
             document.getElementById('com-col').textContent = col;
+            document.getElementById('com-wfh').textContent = wfh;
             document.getElementById('com-auto-sub').textContent = `Auto: ${formatINR(auto)}`;
             document.getElementById('com-pool').textContent = formatINR(poolReceived);
             document.getElementById('com-net').textContent = `Net: ${net >= 0 ? '+' : '-'}${formatINR(Math.abs(net))}`;
@@ -1991,13 +2172,14 @@
             // Commute History
             const hist = document.getElementById('commute-list');
             hist.innerHTML = list.length ? list.map(c => {
+                const isWfh = c.carType === 'wfh';
                 const paidTotal = c.carType === 'mine' ? getCommutePoolPaid(c) : 0;
                 const goingFrom = c.from || '';
                 const goingTo = c.to || '';
                 const retFrom = c.returnFrom || goingTo;
                 const retTo = c.returnTo || goingFrom;
 
-                const routeHtml = (goingFrom || goingTo) ? `
+                const routeHtml = (!isWfh && (goingFrom || goingTo)) ? `
                     <div class="flex flex-wrap items-center gap-2 text-xs text-olivemuted dark:text-stonemuted mt-1">
                         <span>Going: <strong class="text-charcoal dark:text-offwhite">${esc(goingFrom || '?')} → ${esc(goingTo || '?')}</strong></span>
                         <span>·</span>
@@ -2005,7 +2187,7 @@
                     </div>
                 ` : '';
 
-                const ridersHtml = (Array.isArray(c.riders) && c.riders.length) ? `
+                const ridersHtml = (!isWfh && Array.isArray(c.riders) && c.riders.length) ? `
                     <div class="flex flex-wrap gap-1.5 mt-2">
                         ${c.riders.map(r => {
                             const dirLabel = r.direction === 'return' ? 'Ret' : 'Go';
@@ -2023,12 +2205,19 @@
                     </div>
                 ` : '';
 
+                const badgeCls = isWfh
+                    ? 'bg-chalk dark:bg-obsidian hairline text-charcoal dark:text-offwhite'
+                    : (c.carType === 'mine' ? 'bg-pine/10 dark:bg-sage/15 text-pine dark:text-sage' : 'bg-brass/15 dark:bg-gold/15 text-brass dark:text-gold');
+                const badgeText = isWfh
+                    ? '🏠 Work From Home'
+                    : (c.carType === 'mine' ? 'My Car' : `${esc(c.colleagueName || 'Colleague')}'s Car`);
+
                 return `
                     <div class="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div class="min-w-0">
                             <div class="flex flex-wrap items-center gap-2">
-                                <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold ${c.carType === 'mine' ? 'bg-pine/10 dark:bg-sage/15 text-pine dark:text-sage' : 'bg-brass/15 dark:bg-gold/15 text-brass dark:text-gold'}">
-                                    ${c.carType === 'mine' ? 'My Car' : `${esc(c.colleagueName || 'Colleague')}'s Car`}
+                                <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold ${badgeCls}">
+                                    ${badgeText}
                                 </span>
                                 <span class="text-xs font-medium text-olivemuted dark:text-stonemuted">${formatDate(c.date)}</span>
                             </div>
@@ -2151,15 +2340,19 @@
                 .filter(c => c.carType === 'mine')
                 .reduce((s, c) => s + getCommutePoolPaid(c), 0);
             const backlogItems = getAllBacklogItems();
+            const budgetInfo = computeBudgetRollover();
             return JSON.stringify({
                 currency: 'INR (₹)',
                 totalExpenses: state.expenses.length,
                 totalSpent: state.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0),
+                dailyBudget: state.dailyBudget,
+                budgetCarryoverToday: budgetInfo ? budgetInfo.current : null,
                 byCategory: catTotals,
                 byPaymentMode: modeTotals,
                 commute: {
                     myCar: state.commutes.filter(c => c.carType === 'mine').length,
                     colleagueCar: state.commutes.filter(c => c.carType === 'colleague').length,
+                    workFromHomeDays: state.commutes.filter(c => c.carType === 'wfh').length,
                     totalAutoFare,
                     totalPoolReceived,
                     netCommuteBalance: totalPoolReceived - totalAutoFare,
@@ -2443,12 +2636,21 @@
 
         function setComCar(type) {
             ui.comCarType = type;
+            const inactiveCls = 'btn-tactile py-2.5 px-2 rounded-xl hairline bg-chalk dark:bg-graphiteelev font-bold text-xs sm:text-sm';
             document.getElementById('btn-com-mine').className = type === 'mine'
-                ? 'btn-tactile py-2.5 px-3 rounded-xl border-2 border-pine dark:border-sage bg-pine/10 dark:bg-sage/15 text-pine dark:text-sage font-bold text-sm'
-                : 'btn-tactile py-2.5 px-3 rounded-xl hairline bg-chalk dark:bg-graphiteelev font-bold text-sm';
+                ? 'btn-tactile py-2.5 px-2 rounded-xl border-2 border-pine dark:border-sage bg-pine/10 dark:bg-sage/15 text-pine dark:text-sage font-bold text-xs sm:text-sm'
+                : inactiveCls;
             document.getElementById('btn-com-col').className = type === 'colleague'
-                ? 'btn-tactile py-2.5 px-3 rounded-xl border-2 border-brass dark:border-gold bg-brass/15 dark:bg-gold/15 text-brass dark:text-gold font-bold text-sm'
-                : 'btn-tactile py-2.5 px-3 rounded-xl hairline bg-chalk dark:bg-graphiteelev font-bold text-sm';
+                ? 'btn-tactile py-2.5 px-2 rounded-xl border-2 border-brass dark:border-gold bg-brass/15 dark:bg-gold/15 text-brass dark:text-gold font-bold text-xs sm:text-sm'
+                : inactiveCls;
+            document.getElementById('btn-com-wfh').className = type === 'wfh'
+                ? 'btn-tactile py-2.5 px-2 rounded-xl border-2 border-pine dark:border-sage bg-pine/10 dark:bg-sage/15 text-pine dark:text-sage font-bold text-xs sm:text-sm'
+                : inactiveCls;
+
+            const isWfh = type === 'wfh';
+            document.getElementById('com-route-section').classList.toggle('hidden', isWfh);
+            document.getElementById('com-from').required = !isWfh;
+            document.getElementById('com-to').required = !isWfh;
             document.getElementById('com-mine-fields').classList.toggle('hidden', type !== 'mine');
             document.getElementById('com-col-fields').classList.toggle('hidden', type !== 'colleague');
         }
@@ -2579,6 +2781,22 @@
             document.getElementById('picker-yearly').addEventListener('change', e => { ui.selectedYear = e.target.value; renderAll(); });
             document.getElementById('btn-period-prev').addEventListener('click', () => shiftPeriod(-1));
             document.getElementById('btn-period-next').addEventListener('click', () => shiftPeriod(1));
+
+            // Save Daily Budget (synced to Firestore settings/config)
+            document.getElementById('form-daily-budget').addEventListener('submit', async e => {
+                e.preventDefault();
+                const val = parseFloat(document.getElementById('input-daily-budget').value);
+                const cleanBudget = (!isNaN(val) && val > 0) ? val : 0;
+                state.dailyBudget = cleanBudget;
+                renderBudgetTracker();
+                try {
+                    await setDoc(DOC_SETTINGS_CONFIG, { dailyBudget: cleanBudget }, { merge: true });
+                    showToast(cleanBudget > 0 ? `Daily budget set to ${formatINR(cleanBudget)}/day` : 'Daily budget cleared');
+                } catch (err) {
+                    console.error('Budget save error:', err);
+                    showToast('Error saving daily budget');
+                }
+            });
 
             // Sub-tabs (Expenses | Lent & Due)
             const setSubtab = (tab) => {
@@ -2826,6 +3044,7 @@
             document.getElementById('btn-add-commute').addEventListener('click', () => openCommuteModal());
             document.getElementById('btn-com-mine').addEventListener('click', () => setComCar('mine'));
             document.getElementById('btn-com-col').addEventListener('click', () => setComCar('colleague'));
+            document.getElementById('btn-com-wfh').addEventListener('click', () => setComCar('wfh'));
             document.getElementById('com-log-exp').addEventListener('change', e => {
                 document.getElementById('com-exp-cat-wrap').classList.toggle('hidden', !e.target.checked);
             });
@@ -2973,10 +3192,11 @@
                 errEl.classList.add('hidden');
 
                 const date = document.getElementById('com-date').value;
-                const from = document.getElementById('com-from').value.trim();
-                const to = document.getElementById('com-to').value.trim();
-                const returnFrom = document.getElementById('com-return-from').value.trim() || to;
-                const returnTo = document.getElementById('com-return-to').value.trim() || from;
+                const isWfh = ui.comCarType === 'wfh';
+                const from = isWfh ? '' : document.getElementById('com-from').value.trim();
+                const to = isWfh ? '' : document.getElementById('com-to').value.trim();
+                const returnFrom = isWfh ? '' : (document.getElementById('com-return-from').value.trim() || to);
+                const returnTo = isWfh ? '' : (document.getElementById('com-return-to').value.trim() || from);
                 const colleagueName = ui.comCarType === 'colleague' ? document.getElementById('com-col-select').value : '';
                 const autoFare = ui.comCarType === 'colleague' ? (parseFloat(document.getElementById('com-auto-fare').value) || 0) : 0;
                 const note = document.getElementById('com-note').value.trim();
