@@ -337,65 +337,6 @@
                             <p id="kpi-top-cat" class="text-xl sm:text-2xl font-extrabold mt-2.5 truncate">—</p>
                             <p id="kpi-top-cat-amt" class="num-tabular text-xs font-semibold text-olivemuted dark:text-stonemuted mt-1">No data yet</p>
                         </div>
-                        <div class="card-lift bg-white dark:bg-graphite rounded-2xl hairline p-5">
-                            <div class="flex items-center justify-between">
-                                <p class="text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted">Daily Average</p>
-                                <span class="w-8 h-8 rounded-lg bg-brass/15 dark:bg-gold/15 text-brass dark:text-gold flex items-center justify-center"><i data-lucide="trending-up" class="w-4 h-4"></i></span>
-                            </div>
-                            <p id="kpi-avg" class="num-tabular text-2xl sm:text-3xl font-bold mt-2.5">₹0</p>
-                            <p class="text-xs font-medium text-olivemuted dark:text-stonemuted mt-1">Per active day</p>
-                            <p id="kpi-avg-30" class="num-tabular text-xs font-bold text-pine dark:text-sage mt-1.5 pt-1.5 border-t border-stoneborder dark:border-darkborder">÷30 Budget Avg: ₹0/day</p>
-                        </div>
-                    </div>
-
-                    <!-- DAILY BUDGET & CARRYOVER PLANNER -->
-                    <div class="bg-white dark:bg-graphite rounded-2xl hairline p-5 space-y-4">
-                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <h3 class="text-base font-extrabold">Daily Budget & Carryover Planner</h3>
-                                    <span id="budget-ref-label" class="px-2 py-0.5 rounded-md bg-chalk dark:bg-graphiteelev hairline text-[11px] font-bold text-olivemuted dark:text-stonemuted">Today</span>
-                                </div>
-                                <p class="text-xs text-olivemuted dark:text-stonemuted mt-0.5">Unspent daily budget automatically carries forward to the next day (and overspending deducts from it).</p>
-                            </div>
-                            <form id="form-daily-budget" class="flex items-center gap-2 shrink-0">
-                                <div class="relative">
-                                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-olivemuted dark:text-stonemuted">₹</span>
-                                    <input id="input-daily-budget" type="number" min="0" step="10" placeholder="e.g., 500"
-                                        class="num-tabular w-32 pl-7 pr-3 py-2 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-sm font-bold focus:outline-none focus:ring-2 focus:ring-pine/40 dark:focus:ring-sage/40">
-                                </div>
-                                <button type="submit" class="btn-tactile px-4 py-2 rounded-xl bg-pine hover:bg-pinehover dark:bg-sage dark:hover:bg-sagehover text-white dark:text-obsidian text-xs font-bold">Set / Day</button>
-                            </form>
-                        </div>
-
-                        <div id="budget-empty-msg" class="p-4 rounded-xl bg-chalk/70 dark:bg-obsidian/40 hairline text-xs font-medium text-olivemuted dark:text-stonemuted">
-                            Enter your daily budget above (e.g., <strong>₹500</strong>) to track your daily savings and automatic carryover.
-                        </div>
-
-                        <div id="budget-stats-wrap" class="hidden space-y-3">
-                            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                                <div class="p-3.5 rounded-xl bg-chalk/70 dark:bg-graphiteelev/60 hairline">
-                                    <p class="text-[11px] font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted">Carryover In</p>
-                                    <p id="budget-carry-in" class="num-tabular text-lg font-bold mt-1">₹0</p>
-                                    <p class="text-[11px] text-olivemuted dark:text-stonemuted mt-0.5">From previous days</p>
-                                </div>
-                                <div class="p-3.5 rounded-xl bg-pine/10 dark:bg-sage/15 border border-pine/20 dark:border-sage/25">
-                                    <p class="text-[11px] font-bold uppercase tracking-wider text-pine dark:text-sage">Available Budget</p>
-                                    <p id="budget-available" class="num-tabular text-lg font-bold text-pine dark:text-sage mt-1">₹0</p>
-                                    <p id="budget-formula" class="num-tabular text-[11px] text-olivemuted dark:text-stonemuted mt-0.5">Base + Carryover</p>
-                                </div>
-                                <div class="p-3.5 rounded-xl bg-chalk/70 dark:bg-graphiteelev/60 hairline">
-                                    <p class="text-[11px] font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted">Spent on Day</p>
-                                    <p id="budget-spent-day" class="num-tabular text-lg font-bold mt-1">₹0</p>
-                                    <p id="budget-day-label" class="text-[11px] text-olivemuted dark:text-stonemuted mt-0.5">All categories</p>
-                                </div>
-                                <div class="p-3.5 rounded-xl bg-chalk/70 dark:bg-graphiteelev/60 hairline">
-                                    <p class="text-[11px] font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted">Carries to Next Day</p>
-                                    <p id="budget-carry-out" class="num-tabular text-lg font-bold mt-1">₹0</p>
-                                    <p id="budget-next-preview" class="num-tabular text-[11px] text-olivemuted dark:text-stonemuted mt-0.5">Next day: ₹0</p>
-                                </div>
-                            </div>
-
                         <div class="card-lift bg-white dark:bg-graphite rounded-2xl hairline p-5 flex flex-col justify-between">
                             <div>
                                 <div class="flex items-center justify-between gap-2">
@@ -407,7 +348,7 @@
                                 </div>
                                 <p id="kpi-avg" class="num-tabular text-2xl sm:text-3xl font-bold mt-2">₹0</p>
                                 <p id="kpi-avg-sub" class="text-xs font-medium text-olivemuted dark:text-stonemuted mt-0.5">Per active spending day</p>
-                                <p id="kpi-uncontrolled-pace" class="num-tabular text-[11px] font-semibold text-bronze dark:text-ochre mt-1.5">If uncontrolled: ₹0/mo</p>
+                                <p id="kpi-uncontrolled-pace" class="num-tabular text-[11px] font-semibold text-bronze dark:text-ochre mt-1.5">Uncontrolled pace: ₹0/mo</p>
                             </div>
                             <button id="btn-open-budget-modal" type="button"
                                 class="btn-tactile mt-3 pt-2 border-t border-stoneborder dark:border-darkborder w-full flex items-center justify-between text-xs font-bold text-pine dark:text-sage hover:underline">
@@ -538,6 +479,12 @@
 
                     <!-- 6 Commute KPIs -->
                     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+                        <div class="card-lift bg-white dark:bg-graphite rounded-2xl hairline p-5">
+                            <p class="text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted">Office Trips</p>
+                            <p id="com-total" class="num-tabular text-2xl sm:text-3xl font-bold mt-2">0</p>
+                            <p id="com-total-sub" class="text-xs font-medium text-olivemuted dark:text-stonemuted mt-1">0 days logged</p>
+                        </div>
+                        <div class="card-lift bg-white dark:bg-graphite rounded-2xl hairline p-5">
                             <p class="text-xs font-bold uppercase tracking-wider text-pine dark:text-sage">My Car</p>
                             <p id="com-mine" class="num-tabular text-2xl sm:text-3xl font-bold text-pine dark:text-sage mt-2">0</p>
                         </div>
@@ -583,9 +530,9 @@
                     <div class="bg-white dark:bg-graphite rounded-2xl hairline overflow-hidden">
                         <div class="px-5 py-4 border-b border-stoneborder dark:border-darkborder flex items-center justify-between gap-2">
                             <div>
-                                <h3 class="text-base font-bold">Pool Backlog — Pending Payments</h3>
-                                <p class="text-xs text-olivemuted dark:text-stonemuted mt-0.5">Colleagues marked as Must Pay & Not Paid across all trips.</p>
-                            </div>
+                        <label for="com-note" class="block text-xs font-bold uppercase tracking-wider text-olivemuted dark:text-stonemuted mb-1.5">Comments / Notes</label>
+                        <input id="com-note" type="text" placeholder="Optional comment or note..." class="w-full px-3.5 py-2.5 rounded-xl hairline bg-chalk dark:bg-graphiteelev text-sm">
+                    </div>
                             <span id="backlog-badge" class="hidden num-tabular px-2.5 py-1 rounded-lg bg-bronze/15 dark:bg-ochre/15 text-bronze dark:text-ochre text-xs font-bold">0 pending</span>
                         </div>
                         <div id="commute-backlog-list" class="divide-y divide-stoneborder dark:divide-darkborder"></div>
